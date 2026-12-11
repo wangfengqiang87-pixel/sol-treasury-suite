@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break-Even Buddy — your SOL weekly digest &amp; break-even companion</title>
+<meta name="description" content="Paste your Solana wallet or enter your bag: see your break-even, how you stack up against the 8 public companies that disclose SOL cost, a weekly digest, price alerts simulation and a share card. Data by CoinGecko.">
+<style>
+:root{--bg:#F3EFE6;--card:#FFFDF7;--ink:#26221B;--muted:#7A7263;--line:#E7DFCE;--coral:#FF7A59;--coral-d:#E85A3C;--teal:#1F9E8E;--blue:#2E6BFF;--amber:#F2B544;--pink:#F6D9CF;--mint:#D8EFE7;--sky:#DCE8FF;--bad:#D94F3D;--good:#1E8E6E;--r:24px;--shadow:0 10px 30px rgba(84,66,32,.10)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Optimistic AI VF",system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--blue)}button{font:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:8px 2px 18px}
+.logo{display:flex;gap:12px;align-items:center}
+.logo .mark{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,var(--coral),var(--amber));display:grid;place-items:center;color:#fff;font-weight:900;font-size:22px;box-shadow:var(--shadow)}
+.logo h1{font-size:22px;margin:0;letter-spacing:-.02em}
+.logo p{margin:0;color:var(--muted);font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.dot.live{background:var(--good)}
+.hero{background:linear-gradient(135deg,#FFF3E4,#FFE4D6 55%,#F6D9CF);border:1px solid var(--line);border-radius:32px;padding:30px 30px 26px;box-shadow:var(--shadow)}
+.hero h2{font-size:clamp(28px,4.6vw,44px);line-height:1.08;margin:0 0 10px;letter-spacing:-.025em;max-width:760px}
+.hero h2 .hl{color:var(--coral-d)}
+.hero p.lede{margin:0 0 20px;color:#5C5546;max-width:700px;font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:rgba(255,253,247,.88);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.kpi .lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kpi .num{font-size:30px;font-weight:850;letter-spacing:-.02em;line-height:1.15}
+.kpi .sub{font-size:13px;color:var(--muted)}
+.neg{color:var(--bad)}.pos{color:var(--good)}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 16px;padding:2px 0}
+nav.tabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 18px;font-weight:700;color:var(--muted);transition:.15s}
+nav.tabs button:hover{transform:translateY(-1px);color:var(--ink)}
+nav.tabs button.on{background:#26221B;color:#FFF7E8;border-color:#26221B}
+section.panel{display:none;animation:fade .25s ease}
+section.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h3{margin:0 0 6px;font-size:20px;letter-spacing:-.01em}
+.card .hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 6px}
+input[type=text],input[type=number]{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;background:#fff;color:var(--ink)}
+input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:transparent}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:none;border-radius:999px;padding:12px 20px;font-weight:800;background:#26221B;color:#FFF7E8;transition:.15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.coral{background:var(--coral);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{padding:8px 14px;font-size:14px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px}
+.chip:hover{border-color:var(--coral)}
+.msg{font-size:14px;margin-top:12px;min-height:20px}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--good)}
+.big{font-size:44px;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.meter{height:14px;background:#EFE7D5;border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.meter>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--amber),var(--coral));transition:width .4s ease}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.stat{background:#FBF6EA;border:1px solid var(--line);border-radius:18px;padding:13px 15px}
+.stat .lab{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.stat .val{font-size:22px;font-weight:850}
+.verdict{border-radius:20px;padding:16px 18px;font-size:17px;font-weight:650;margin-top:16px}
+.verdict.good{background:var(--mint)}.verdict.mid{background:#FBEED3}.verdict.bad{background:var(--pink)}
+.bars{margin-top:8px}
+.barrow{display:grid;grid-template-columns:170px 1fr 84px;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.barrow .nm{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barrow .track{height:16px;background:#EFE7D5;border-radius:8px;position:relative}
+.barrow .fill{position:absolute;inset:0 auto 0 0;border-radius:8px;background:#C9BFA6;transition:width .4s}
+.barrow.you .fill{background:linear-gradient(90deg,var(--teal),var(--blue))}
+.barrow.you .nm{color:var(--blue)}
+.barrow .v{text-align:right;font-weight:750;font-variant-numeric:tabular-nums}
+.priceline{font-size:13px;color:var(--muted);margin-top:8px}
+input[type=range]{width:100%;accent-color:var(--coral);height:36px}
+.digest{background:#FBF6EA;border:1.5px dashed #D8CBA9;border-radius:20px;padding:18px 20px;white-space:pre-wrap;font-size:15px}
+.newsitem{padding:12px 0;border-bottom:1px solid var(--line)}
+.newsitem:last-child{border-bottom:none}
+.newsitem a{font-weight:700;color:var(--ink);text-decoration:none}
+.newsitem a:hover{color:var(--blue)}
+.newsitem .meta{font-size:13px;color:var(--muted)}
+.alertrow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#FBF6EA;border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px}
+.pill{border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
+.pill.wait{background:var(--sky);color:#1D4FB8}.pill.hit{background:var(--mint);color:var(--good)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+tr.hl td{background:#FFF3E4;font-weight:800}
+canvas#shareCanvas{width:100%;height:auto;border-radius:20px;border:1px solid var(--line)}
+details.method{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 22px;margin-top:8px}
+details.method summary{font-weight:800;cursor:pointer;font-size:17px}
+details.method li{margin:6px 0}
+footer{color:var(--muted);font-size:13px;margin-top:26px;text-align:center}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#26221B;color:#FFF7E8;border-radius:999px;padding:12px 22px;font-weight:700;transition:.3s;z-index:20;box-shadow:var(--shadow);opacity:0}
+.toast.show{transform:translate(-50%,0);opacity:1}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.statgrid{grid-template-columns:1fr 1fr}.barrow{grid-template-columns:118px 1fr 70px}.hero{padding:22px 18px}.big{font-size:36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="logo"><div class="mark">◐</div>
+    <div><h1>Break-Even Buddy</h1><p>Your SOL weekly digest &amp; break-even companion</p></div>
+  </div>
+  <span class="badge"><span class="dot" id="liveDot"></span><span id="liveBadge">Snapshot data · checking live price…</span></span>
+</header>
+
+<div class="hero">
+  <h2>Public companies bought SOL at <span class="hl">~$171</span> on average. All 8 that disclose cost are underwater. <span class="hl">How does your bag compare?</span></h2>
+  <p class="lede">Paste your wallet or type in your bag. Buddy shows your break-even, ranks your entry price against the corporate treasuries, writes your weekly digest, and watches your price levels — in plain language, no trading terminal required.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="lab">SOL now</div><div class="num" id="kPrice">—</div><div class="sub" id="kChange">24h —</div></div>
+    <div class="kpi"><div class="lab">Treasury avg entry</div><div class="num">$171</div><div class="sub">8 of 22 disclose cost</div></div>
+    <div class="kpi"><div class="lab">Their aggregate P/L</div><div class="num neg">−67%</div><div class="sub">$936M in → ~$310M now</div></div>
+    <div class="kpi"><div class="lab">They need to break even</div><div class="num">+202%</div><div class="sub">from ~$56 back to $171</div></div>
+  </div>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="me" class="on">💛 My Break-Even</button>
+  <button data-tab="digest">📰 Weekly Digest</button>
+  <button data-tab="alerts">🔔 Alerts</button>
+  <button data-tab="whatif">🎚️ What-If</button>
+  <button data-tab="share">📤 Share</button>
+</nav>
+
+<!-- MY BREAK-EVEN -->
+<section class="panel on" id="panel-me">
+  <div class="grid2">
+    <div class="card">
+      <h3>1 · Tell Buddy about your bag</h3>
+      <p class="hint">Read-only. Buddy never asks for your seed phrase and never signs anything.</p>
+      <label class="f" for="walletAddr">Paste a Solana wallet address (reads SOL balance on-chain)</label>
+      <input type="text" id="walletAddr" placeholder="e.g. 7xKz…  (44-char base58 address)" autocomplete="off" spellcheck="false">
+      <div class="row" style="margin-top:12px">
+        <button class="btn blue" id="btnWallet">Read my balance</button>
+        <button class="btn ghost" id="btnPhantom">Connect Phantom</button>
+      </div>
+      <div class="msg" id="walletMsg"></div>
+      <label class="f" for="amtSol">…or just type it: how much SOL do you hold?</label>
+      <input type="number" id="amtSol" min="0" step="any" value="25">
+      <label class="f" for="avgBuy">Your average buy price (USD per SOL)</label>
+      <input type="number" id="avgBuy" min="0" step="any" value="140">
+      <div class="row" style="margin-top:14px">
+        <span style="font-size:14px;color:var(--muted);font-weight:700">Try a sample bag:</span>
+        <button class="chip sample" data-amt="10" data-buy="95">10 SOL @ $95</button>
+        <button class="chip sample" data-amt="25" data-buy="140">25 SOL @ $140</button>
+        <button class="chip sample" data-amt="100" data-buy="210">100 SOL @ $210</button>
+        <button class="chip sample" data-amt="5" data-buy="42">5 SOL @ $42</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>2 · Your break-even</h3>
+      <p class="hint" id="beHint">SOL needs to reach your buy price for you to be whole again.</p>
+      <div class="big" id="beBig">—</div>
+      <div class="meter"><i id="beMeter" style="width:0%"></i></div>
+      <div class="priceline" id="beMeterLab"></div>
+      <div class="statgrid">
+        <div class="stat"><div class="lab">Bag value now</div><div class="val" id="stValue">—</div></div>
+        <div class="stat"><div class="lab">You put in</div><div class="val" id="stCost">—</div></div>
+        <div class="stat"><div class="lab">Unrealized P/L</div><div class="val" id="stPnl">—</div></div>
+      </div>
+      <div class="verdict mid" id="verdict">—</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>You vs. the corporate treasuries</h3>
+    <p class="hint">Average entry price per SOL — only the 8 of 22 public holders that disclose cost (CoinGecko public treasury data). Shorter bar = bought cheaper. You are the blue bar.</p>
+    <div class="bars" id="entryBars"></div>
+    <div class="priceline" id="priceLineNote"></div>
+  </div>
+</section>
+
+<!-- DIGEST -->
+<section class="panel" id="panel-digest">
+  <div class="grid2">
+    <div class="card">
+      <h3>Your weekly digest</h3>
+      <p class="hint">Generated from your bag + CoinGecko price history, news and insights snapshot. Copy it anywhere.</p>
+      <div class="digest" id="digestText">—</div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn coral" id="btnCopyDigest">Copy digest</button>
+        <button class="btn ghost" id="btnDlDigest">Download .txt</button>
+        <button class="btn ghost" id="btnRegenDigest">Regenerate</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>This week around Solana</h3>
+      <p class="hint">From the CoinGecko Analyst news &amp; insights snapshot (<span id="snapDate1"></span>).</p>
+      <div id="newsList"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>SOL price — last 90 days</h3>
+    <p class="hint">Daily closes (CoinGecko market chart). Dashed line = your break-even; dotted line = treasury average entry $171.</p>
+    <div id="priceChart"></div>
+  </div>
+</section>
+
+<!-- ALERTS -->
+<section class="panel" id="panel-alerts">
+  <div class="grid2">
+    <div class="card">
+      <h3>Break-even alerts</h3>
+      <p class="hint">Set the price levels you care about. <b>Honest label:</b> this demo simulates alerts locally in your browser — no real push notifications are sent. Drag the simulator to see exactly when each alert would fire.</p>
+      <label class="f" for="alertPrice">Alert me when SOL reaches (USD)</label>
+      <div class="row">
+        <input type="number" id="alertPrice" min="0" step="any" style="flex:1" placeholder="e.g. 140">
+        <button class="btn blue" id="btnAddAlert">Add alert</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="chip preset-alert" data-kind="breakeven">My break-even</button>
+        <button class="chip preset-alert" data-kind="treasury">Treasury avg $171</button>
+        <button class="chip preset-alert" data-kind="half">Halfway back</button>
+        <button class="chip preset-alert" data-kind="double">2× from here</button>
+      </div>
+      <div class="msg" id="alertMsg"></div>
+      <div id="alertList" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h3>Simulate the price</h3>
+      <p class="hint">Pretend SOL moves. Alerts flip to “would fire” the moment the simulated price crosses them.</p>
+      <div class="big" id="simPriceLab">—</div>
+      <input type="range" id="simSlider" min="10" max="400" step="1" value="57">
+      <div class="row">
+        <button class="chip sim-preset" data-p="57">Today ~$56</button>
+        <button class="chip sim-preset" data-p="100">$100</button>
+        <button class="chip sim-preset" data-p="171">$171 treasury avg</button>
+        <button class="chip sim-preset" data-p="240">$240 Forward's big buy</button>
+      </div>
+      <div class="verdict mid" id="simVerdict" style="margin-top:18px">—</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT IF -->
+<section class="panel" id="panel-whatif">
+  <div class="card">
+    <h3>What if SOL moves?</h3>
+    <p class="hint">Slide a scenario. Your bag and the 8 disclosing treasuries revalue side by side — same storm, different boats.</p>
+    <div class="row" style="align-items:baseline">
+      <div class="big" id="wiPctLab">+0%</div>
+      <div style="color:var(--muted);font-weight:700" id="wiPriceLab"></div>
+    </div>
+    <input type="range" id="wiSlider" min="-80" max="300" step="1" value="0">
+    <div class="row">
+      <button class="chip wi-preset" data-p="-50">−50% crash</button>
+      <button class="chip wi-preset" data-p="0">Today</button>
+      <button class="chip wi-preset" data-p="50">+50%</button>
+      <button class="chip wi-preset" data-p="100">2×</button>
+      <button class="chip wi-preset" data-p="197">+202% treasuries whole</button>
+      <button class="chip wi-preset" data-p="300">4×</button>
+    </div>
+    <div style="overflow-x:auto;margin-top:16px">
+    <table id="wiTable">
+      <thead><tr><th>Scenario</th><th>SOL price</th><th>Your bag</th><th>Your P/L</th><th>8 treasuries</th><th>Their P/L</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <div class="verdict mid" id="wiVerdict"></div>
+  </div>
+</section>
+
+<!-- SHARE -->
+<section class="panel" id="panel-share">
+  <div class="grid2">
+    <div class="card">
+      <h3>Your share card</h3>
+      <p class="hint">One tap, ready for X. Your numbers update live from your bag.</p>
+      <canvas id="shareCanvas" width="1200" height="675"></canvas>
+      <div class="row" style="margin-top:14px">
+        <button class="btn coral" id="btnDlCard">Download PNG</button>
+        <button class="btn blue" id="btnTweet">Post on X</button>
+        <button class="btn ghost" id="btnCopyCaption">Copy caption</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Caption</h3>
+      <p class="hint">Honest numbers, scope included — the 8-of-22 disclosure caveat travels with the claim.</p>
+      <div class="digest" id="captionText">—</div>
+      <div class="verdict good" style="margin-top:16px">Buddy's promise: every number here traces to a CoinGecko endpoint or your own inputs. Nothing is reconstructed, nothing is financial advice.</div>
+    </div>
+  </div>
+</section>
+
+<details class="method" id="methodBox">
+  <summary>How Buddy works — methodology &amp; data honesty</summary>
+  <ul>
+    <li><b>Treasury data:</b> CoinGecko <code>GET /companies/public_treasury/solana</code> — 22 public holders. Only <b>8 disclose entry value</b>; every underwater figure is scoped to those 8 ($936M reported entry → ~$310M at snapshot). The other 14 are never reconstructed or guessed.</li>
+    <li><b>Average entry</b> per company = reported entry value ÷ SOL held. Treasury average $171 = $936M ÷ the 8 holders' combined SOL. Disclosure dates can lag trades, so averages are approximations.</li>
+    <li><b>Price &amp; history:</b> CoinGecko <code>GET /simple/price</code> (live refresh, snapshot fallback) and <code>GET /coins/solana/market_chart</code> daily closes for the 7-day digest move and 90-day chart.</li>
+    <li><b>News &amp; insights:</b> CoinGecko Analyst <code>GET /news</code> and <code>GET /insights</code> snapshot, captured <span id="snapDate2"></span>. Headlines link to their original publishers.</li>
+    <li><b>Wallet reading:</b> Solana JSON-RPC <code>getBalance</code> across three public nodes with fallback. Read-only: no signing, no transactions, seed phrase never requested. A balance alone can't reveal your buy price — you enter that yourself, and Buddy labels it as your input.</li>
+    <li><b>Alerts</b> are simulated locally in this demo; no push service is connected. Alert levels persist only in your browser's local storage.</li>
+    <li><b>Not financial advice.</b> Break-even math is arithmetic, not a prediction. SOL can go to zero; treasuries being underwater is context, not a buy signal.</li>
+  </ul>
+</details>
+
+<footer>Break-Even Buddy · Built for the CoinGecko × Superteam “Long Tail” hackathon, Consumer Apps track · Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> · Snapshot <span id="snapDate3"></span></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const SNAP = {"captured_at":"2026-12-11T14:38:53.109666+00:00","price":{"usd":56.45,"usd_market_cap":33552487208.560486,"usd_24h_change":-6.487337494216214},"chart":[[1786752000000,75.3354966028721],[1786838400000,75.27983398665542],[1786924800000,74.5477464048606],[1787011200000,75.9729945474511],[1787097600000,77.00190398395006],[1787184000000,85.33310287519124],[1787270400000,87.6519814449933],[1787356800000,93.69380351149786],[1787443200000,93.88470787526389],[1787529600000,95.4075653871385],[1787616000000,98.86721922605619],[1787702400000,96.57633057135781],[1787788800000,102.04890414405412],[1787875200000,109.17730597799657],[1787961600000,104.11408013203007],[1788048000000,105.5938871300456],[1788134400000,101.68286901296827],[1788220800000,103.01068194219994],[1788307200000,99.96528544069069],[1788393600000,100.39064957766638],[1788480000000,103.96051784332946],[1788566400000,101.92907583272797],[1788652800000,103.16637621681609],[1788739200000,106.49007263898544],[1788825600000,103.77243552193976],[1788912000000,103.36010446946287],[1788998400000,101.56828258356754],[1789084800000,98.63125822911633],[1789171200000,102.39440297526501],[1789257600000,101.75239313261922],[1789344000000,99.3260052236567],[1789430400000,102.51365308067487],[1789516800000,96.87348479401192],[1789603200000,98.5424205832789],[1789689600000,101.56908350057118],[1789776000000,112.70209381584154],[1789862400000,111.01530437008863],[1789948800000,111.15414771124425],[1790035200000,118.87215319676594],[1790121600000,118.50707502712261],[1790208000000,114.98536485451598],[1790294400000,117.00949011781655],[1790380800000,122.0809849549597],[1790467200000,121.3788030542415],[1790553600000,121.95552902058392],[1790640000000,118.8201788844008],[1790726400000,119.09316711111971],[1790812800000,118.04003762291576],[1790899200000,118.38176764361535],[1790985600000,118.58928060236005],[1791072000000,119.60164144317127],[1791158400000,121.51595300100597],[1791244800000,120.76337713748657],[1791331200000,120.68055968041386],[1791417600000,116.22612495367973],[1791504000000,109.50767032987481],[1791590400000,109.07429952013544],[1791676800000,109.99982169120956],[1791763200000,111.25234235586973],[1791849600000,105.63645145567483],[1791936000000,106.74891466272221],[1792022400000,104.19383948553488],[1792108800000,105.34424514263948],[1792195200000,104.31660805587804],[1792281600000,103.36156334443989],[1792368000000,103.99956205166374],[1792454400000,104.97739821284904],[1792540800000,106.38592105276177],[1792627200000,106.93833186470637],[1792713600000,103.53975539574773],[1792800000000,102.73717190607486],[1792886400000,102.2657908040487],[1792972800000,101.24135408938784],[1793059200000,100.7545836050666],[1793145600000,101.19921467158858],[1793232000000,102.31685347539148],[1793318400000,95.47490607608837],[1793404800000,96.25330953716993],[1793491200000,95.415625358939],[1793577600000,94.47850211439241],[1793664000000,91.84409370948246],[1793750400000,92.78177818124458],[1793836800000,95.5135174804595],[1793923200000,89.2316664765679],[1794009600000,90.06013199290226],[1794096000000,89.70181157825633],[1794182400000,86.41327548972107],[1794268800000,86.60389333544822],[1794355200000,83.2723261776519],[1794441600000,83.24287362653438],[1794528000000,81.63905511698457],[1794614400000,78.25655860058717],[1794700800000,70.24057797556038],[1794787200000,72.70941478301755],[1794873600000,71.51878579091799],[1794960000000,75.12456930553904],[1795046400000,73.55720706519735],[1795132800000,73.06839267860859],[1795219200000,68.75713504015319],[1795305600000,70.20337421112539],[1795392000000,70.60673387206066],[1795478400000,71.99434285082933],[1795564800000,69.61670486990322],[1795651200000,70.38040686158284],[1795737600000,70.97082222170864],[1795824000000,71.58541248249719],[1795910400000,70.45836821316516],[1795996800000,71.32402768537537],[1796083200000,72.47616947817869],[1796169600000,72.41233049724302],[1796256000000,70.45647147376495],[1796342400000,68.79287123891247],[1796428800000,57.53910039670265],[1796515200000,56.5745236876818],[1796601600000,61.148896471788454],[1796688000000,59.16416843589594],[1796774400000,59.685730698323255],[1796860800000,62.36208739019258],[1796947200000,57.954418184237866],[1796999850000,56.44524816030983]],"disclosed":[{"name":"BitGo Holdings","symbol":"BTGO.US","holdings":318375.0,"entry":109.41},{"name":"WIZE Inc (formerly Mobcast Holdings Inc.)","symbol":"3664.T","holdings":50811.67,"entry":114.07},{"name":"Galaxy Digital Holdings Ltd","symbol":"GLXY.US","holdings":760835.0,"entry":127.32},{"name":"KIDZ AI Inc (formerly Classover Holdings)","symbol":"KIDZ.US","holdings":57793.0,"entry":147.94},{"name":"Upexi","symbol":"UPXI.US","holdings":2173204.0,"entry":149.71},{"name":"Torrent Capital","symbol":"TORR.V","holdings":40039.0,"entry":161.94},{"name":"Linekong Interactive Group Co., Ltd","symbol":"8267.HK","holdings":18205.0,"entry":165.0},{"name":"Solana Company","symbol":"HSDT.US","holdings":2064717.0,"entry":220.44}],"news":[{"title":"USDC Treasury Mints Additional 250 Million USDC on Solana","url":"https://www.panewslab.com/en/articles/01a26570-3d41-7579-a76f-ae085ec1fd62","source_name":"PANews (EN)","posted_at":"2026-12-11T14:09:44Z"},{"title":"USDC Treasury \u5728 Solana \u94fe\u4e0a\u65b0\u589e\u94f8\u9020 2.5 \u4ebf\u679a USDC","url":"https://www.panewslab.com/en/articles/01a26570-3d41-7579-a76f-ae085ec1fd62","source_name":"PANews (EN)","posted_at":"2026-12-11T14:09:44Z"},{"title":"Bitget Wallet, Frontier partnership brings Solana rewards to 100M+ users","url":"https://cryptobriefing.com/bitget-wallet-frontier-partnership-brings-solana-rewards-to-100m-users/","source_name":"Crypto Briefing","posted_at":"2026-12-11T13:31:39Z"}],"insights":[{"title":"Bitget Wallet and Frontier Partner for Solana Rewards to 100M+ Users","description":"Bitget Wallet and Frontier have partnered to bring Solana rewards to over 100 million users. This collaboration expands Solana's ecosystem reach.","posted_at":"2026-12-11T13:56:26.828961Z"},{"title":"Solana Funds Active in $40 Billion Real World Asset Boom","description":"Solana funds are actively buying, participating in a significant $40 billion Real World Asset (RWA) boom, as reported this morning.","posted_at":"2026-12-11T13:56:26.801664Z"},{"title":"Solana's Jupiter Lend Offers Loans Against Tokenized Bullish Shares","description":"Solana-based Jupiter Lend launched a restricted market in November. It allows eligible holders to borrow against BLSH shares without selling them.","posted_at":"2026-12-11T13:56:26.775969Z"}]};
+const $ = id => document.getElementById(id);
+const state = { price: SNAP.price.usd, change24: SNAP.price.usd_24h_change, live:false,
+  amt: 25, buy: 140, sim: Math.round(SNAP.price.usd), wi: 0,
+  alerts: JSON.parse(localStorage.getItem("beb_alerts")||"null") || [140,171] };
+const TREASURY_AVG = 171, TREASURY_ENTRY = 936e6;
+const fmt$ = (v,d=0)=> (v<0?"−$":"$") + Math.abs(v).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
+const fmtPct = (v,d=0)=> (v>0?"+":"") + v.toFixed(d) + "%";
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),2400); }
+
+/* ---------- tabs ---------- */
+$("tabs").addEventListener("click", e=>{
+  const b=e.target.closest("button[data-tab]"); if(!b) return;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("section.panel").forEach(p=>p.classList.toggle("on",p.id==="panel-"+b.dataset.tab));
+  if(b.dataset.tab==="share") drawCard();
+});
+
+/* ---------- core math ---------- */
+function bag(){ const amt=Math.max(0,state.amt||0), buy=Math.max(0,state.buy||0);
+  const value=amt*state.price, cost=amt*buy, pnl=value-cost;
+  const pnlPct = cost>0 ? (value/cost-1)*100 : 0;
+  const needPct = state.price>0 && buy>0 ? (buy/state.price-1)*100 : 0;
+  return {amt,buy,value,cost,pnl,pnlPct,needPct}; }
+function cheaperCount(){ return SNAP.disclosed.filter(c=>state.buy < c.entry).length; }
+
+function renderAll(){ renderHero(); renderMe(); renderDigest(); renderAlerts(); renderWhatIf(); renderCaption(); }
+function renderHero(){
+  $("kPrice").textContent = fmt$(state.price,2);
+  const c=$("kChange"); c.textContent = "24h " + fmtPct(state.change24,1);
+  c.className = "sub " + (state.change24<0?"neg":"pos");
+}
+function renderMe(){
+  const b=bag();
+  if(b.buy<=0 || b.amt<=0){ $("beBig").textContent="Add your bag →"; $("verdict").textContent="Enter an amount and your average buy price, and Buddy does the rest."; }
+  else if(b.needPct<=0){ $("beBig").innerHTML = "You're in profit 🎉"; $("beBig").className="big pos";
+    $("beHint").textContent = `SOL at ${fmt$(state.price,2)} is above your ${fmt$(b.buy,2)} average buy.`;
+    $("verdict").className="verdict good";
+    $("verdict").textContent = `You're up ${fmtPct(b.pnlPct,1)} — ahead of all 8 disclosing treasuries, who are still ~67% underwater in aggregate.`;
+  } else { $("beBig").textContent = `SOL needs ${fmtPct(b.needPct,0)} to reach ${fmt$(b.buy,2)}`; $("beBig").className="big";
+    $("beHint").textContent = `From ${fmt$(state.price,2)} today back to your ${fmt$(b.buy,2)} average buy.`;
+    const n=cheaperCount();
+    const v=$("verdict");
+    if(b.buy < TREASURY_AVG){ v.className="verdict good";
+      v.textContent = `Silver lining: you bought cheaper than ${n} of the 8 disclosing treasuries (their average is $171, they need +202%). You need ${fmtPct(b.needPct,0)}.`;
+    } else { v.className="verdict bad";
+      v.textContent = `Honest Buddy moment: your ${fmt$(b.buy,2)} entry is above the treasuries' $171 average — you bought higher than ${8-n} of the 8 companies that disclose cost. They need +202%; you need ${fmtPct(b.needPct,0)}.`;
+    }
+  }
+  const prog = b.buy>0 ? Math.min(100, state.price/b.buy*100) : 0;
+  $("beMeter").style.width = prog.toFixed(1)+"%";
+  $("beMeterLab").textContent = b.buy>0 ? `You're ${prog.toFixed(0)}% of the way to break-even (${fmt$(state.price,2)} of ${fmt$(b.buy,2)}).` : "";
+  $("stValue").textContent = fmt$(b.value);
+  $("stCost").textContent = fmt$(b.cost);
+  const p=$("stPnl"); p.textContent = fmt$(b.pnl) + (b.cost>0?` (${fmtPct(b.pnlPct,1)})`:"");
+  p.className = "val " + (b.pnl<0?"neg":"pos");
+  // entry bars
+  const rows=[...SNAP.disclosed.map(c=>({name:c.name,entry:c.entry,you:false})),
+              {name:"You 💛",entry:b.buy,you:true}].filter(r=>r.entry>0).sort((a,b2)=>a.entry-b2.entry);
+  const max=Math.max(...rows.map(r=>r.entry), state.price)*1.08;
+  $("entryBars").innerHTML = rows.map(r=>
+    `<div class="barrow${r.you?" you":""}"><div class="nm">${esc(r.name)}</div>
+     <div class="track"><div class="fill" style="width:${(r.entry/max*100).toFixed(1)}%"></div></div>
+     <div class="v">${fmt$(r.entry,0)}</div></div>`).join("");
+  $("priceLineNote").textContent = `SOL today: ${fmt$(state.price,2)} — below every disclosed treasury entry (cheapest: ${SNAP.disclosed.reduce((a,c)=>c.entry<a.entry?c:a).name} at ${fmt$(Math.min(...SNAP.disclosed.map(c=>c.entry)),0)}).`;
+}
+
+/* ---------- inputs ---------- */
+function syncInputs(){ state.amt=parseFloat($("amtSol").value)||0; state.buy=parseFloat($("avgBuy").value)||0; renderAll(); }
+$("amtSol").addEventListener("input",syncInputs);
+$("avgBuy").addEventListener("input",syncInputs);
+document.querySelectorAll(".sample").forEach(ch=>ch.addEventListener("click",()=>{
+  $("amtSol").value=ch.dataset.amt; $("avgBuy").value=ch.dataset.buy; syncInputs();
+  toast(`Sample bag loaded: ${ch.dataset.amt} SOL @ $${ch.dataset.buy}`);
+}));
+
+/* ---------- wallet ---------- */
+const RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com","https://rpc.ankr.com/solana"];
+async function readBalance(addr){
+  let lastErr;
+  for(const rpc of RPCS){
+    try{
+      const r=await fetch(rpc,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getBalance",params:[addr]})});
+      const j=await r.json();
+      if(j && j.result && typeof j.result.value==="number") return {sol:j.result.value/1e9, rpc};
+      lastErr=new Error((j&&j.error&&j.error.message)||"RPC error");
+    }catch(e){ lastErr=e; }
+  }
+  throw lastErr||new Error("All RPC nodes failed");
+}
+const B58=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+$("btnWallet").addEventListener("click",async()=>{
+  const addr=$("walletAddr").value.trim(), msg=$("walletMsg");
+  if(!B58.test(addr)){ msg.className="msg err"; msg.textContent="That doesn't look like a Solana address (32–44 base58 characters). Check and retry."; return; }
+  msg.className="msg"; msg.textContent="Reading balance on-chain…";
+  try{
+    const {sol}=await readBalance(addr);
+    $("amtSol").value=sol.toFixed(4); syncInputs();
+    msg.className="msg ok";
+    msg.textContent=`Found ${sol.toLocaleString("en-US",{maximumFractionDigits:4})} SOL. Now add your average buy price below — a balance alone can't reveal what you paid.`;
+  }catch(e){ msg.className="msg err"; msg.textContent="Couldn't reach Solana RPC nodes just now. Type your amount manually below — everything else still works."; }
+});
+$("btnPhantom").addEventListener("click",async()=>{
+  const msg=$("walletMsg");
+  const provider=window.solana;
+  if(!provider || !provider.isPhantom){ msg.className="msg err"; msg.textContent="Phantom isn't detected in this browser. Paste your address instead — same read-only result."; return; }
+  try{
+    const resp=await provider.connect();
+    const addr=resp.publicKey.toString();
+    $("walletAddr").value=addr; $("btnWallet").click();
+  }catch(e){ msg.className="msg err"; msg.textContent="Phantom connection was declined. No problem — paste an address or type your bag."; }
+});
+
+/* ---------- digest ---------- */
+function weekMove(){ const ch=SNAP.chart; const now=ch[ch.length-1][1], wk=ch[Math.max(0,ch.length-8)][1];
+  return {now,wk,pct:(now/wk-1)*100}; }
+function digestText(){
+  const b=bag(), w=weekMove(), n=cheaperCount();
+  const bagWeek = b.amt*(state.price - w.wk);
+  const top=SNAP.insights[0], news=SNAP.news[0];
+  return [
+`☀️ Your SOL weekly digest`,
+``,
+`SOL is ${fmt$(state.price,2)} — ${fmtPct(w.pct,1)} over the last 7 days (from ${fmt$(w.wk,2)}).`,
+`Your ${b.amt.toLocaleString()} SOL bag is worth ${fmt$(b.value)} (${fmt$(bagWeek)} this week). You put in ${fmt$(b.cost)} at ${fmt$(b.buy,2)} average, so you're ${b.pnl<0?"down":"up"} ${fmt$(Math.abs(b.pnl))} (${fmtPct(b.pnlPct,1)}).`,
+b.needPct>0?`Break-even needs SOL at ${fmt$(b.buy,2)} — that's ${fmtPct(b.needPct,0)} from here. For scale: the 8 public treasuries that disclose cost averaged $171 and need +202%; you bought cheaper than ${n} of those 8.`:
+`You're above your ${fmt$(b.buy,2)} break-even — ahead of all 8 disclosing treasuries, still ~67% underwater in aggregate.`,
+``,
+`Around Solana this week:`,
+top?`• ${top.title}`:null,
+news?`• ${news.title} (${news.source_name})`:null,
+``,
+`— Break-Even Buddy · Data by CoinGecko · Not financial advice`
+  ].filter(x=>x!==null).join("\n");
+}
+function renderDigest(){
+  $("digestText").textContent=digestText();
+  const items=[...SNAP.insights.map(i=>({title:i.title,meta:"CoinGecko insight · "+i.posted_at.slice(0,10),url:null,desc:i.description})),
+               ...SNAP.news.map(n2=>({title:n2.title,meta:n2.source_name+" · "+n2.posted_at.slice(0,10),url:n2.url,desc:null}))].slice(0,6);
+  $("newsList").innerHTML=items.map(i=>
+    `<div class="newsitem">${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:`<a>${esc(i.title)}</a>`}
+     <div class="meta">${esc(i.meta)}</div>${i.desc?`<div style="font-size:14px;color:#5C5546">${esc(i.desc)}</div>`:""}</div>`).join("");
+  renderChart();
+}
+function renderChart(){
+  const ch=SNAP.chart.slice(-90), W=980,H=300,P=44;
+  const vals=ch.map(p=>p[1]), lo=Math.min(...vals,state.buy)*0.92, hi=Math.max(...vals,TREASURY_AVG)*1.05;
+  const X=i=>P+i/(ch.length-1)*(W-2*P), Y=v=>H-30-(v-lo)/(hi-lo)*(H-70);
+  const line=ch.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(p[1]).toFixed(1)).join(" ");
+  const area=line+` L${X(ch.length-1)} ${H-30} L${X(0)} ${H-30} Z`;
+  $("priceChart").innerHTML=
+`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="SOL 90 day price chart">
+<path d="${area}" fill="#F6D9CF" opacity=".65"/>
+<path d="${line}" fill="none" stroke="#E85A3C" stroke-width="3" stroke-linejoin="round"/>
+<line x1="${P}" x2="${W-P}" y1="${Y(TREASURY_AVG)}" y2="${Y(TREASURY_AVG)}" stroke="#7A7263" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="${W-P}" y="${Y(TREASURY_AVG)-8}" text-anchor="end" font-size="15" fill="#7A7263" font-weight="700">Treasury avg entry $171</text>
+${state.buy>0?`<line x1="${P}" x2="${W-P}" y1="${Y(state.buy)}" y2="${Y(state.buy)}" stroke="#2E6BFF" stroke-width="2.5" stroke-dasharray="9 6"/>
+<text x="${P+4}" y="${Y(state.buy)-8}" font-size="15" fill="#2E6BFF" font-weight="800">Your break-even ${fmt$(state.buy,0)}</text>`:""}
+<circle cx="${X(ch.length-1)}" cy="${Y(vals[vals.length-1])}" r="6" fill="#E85A3C"/>
+<text x="${X(ch.length-1)-6}" y="${Y(vals[vals.length-1])-14}" text-anchor="end" font-size="16" font-weight="850" fill="#26221B">${fmt$(state.price,2)}</text>
+<text x="${P}" y="${H-6}" font-size="13" fill="#7A7263">${new Date(ch[0][0]).toISOString().slice(0,10)}</text>
+<text x="${W-P}" y="${H-6}" text-anchor="end" font-size="13" fill="#7A7263">${new Date(ch[ch.length-1][0]).toISOString().slice(0,10)}</text>
+</svg>`;
+}
+$("btnCopyDigest").addEventListener("click",async()=>{ await navigator.clipboard.writeText(digestText()); toast("Digest copied 📋"); });
+$("btnRegenDigest").addEventListener("click",()=>{ renderDigest(); toast("Digest regenerated with your latest bag"); });
+$("btnDlDigest").addEventListener("click",()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([digestText()],{type:"text/plain"}));
+  a.download="break-even-buddy-digest.txt"; a.click(); URL.revokeObjectURL(a.href); toast("Digest downloaded");
+});
+
+/* ---------- alerts ---------- */
+function saveAlerts(){ localStorage.setItem("beb_alerts",JSON.stringify(state.alerts)); }
+function renderAlerts(){
+  $("simPriceLab").textContent=fmt$(state.sim,0);
+  const list=$("alertList");
+  if(!state.alerts.length){ list.innerHTML=`<p style="color:var(--muted)">No alerts yet — add your break-even above and Buddy will watch it (in simulation).</p>`; }
+  else list.innerHTML=state.alerts.map((p,i)=>{
+    const hit=state.sim>=p;
+    return `<div class="alertrow"><div><b>${fmt$(p,2)}</b> <span style="color:var(--muted)">${p===state.buy?"· your break-even":p===TREASURY_AVG?"· treasury average":""}</span></div>
+    <div class="row"><span class="pill ${hit?"hit":"wait"}">${hit?"🔔 would fire":"waiting · "+fmtPct((p/state.sim-1)*100,0)+" away"}</span>
+    <button class="chip" data-del="${i}" aria-label="Delete alert">✕</button></div></div>`;
+  }).join("");
+  list.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    state.alerts.splice(+b.dataset.del,1); saveAlerts(); renderAlerts(); toast("Alert removed");
+  }));
+  const b=bag(), simVal=b.amt*state.sim, simPnl=simVal-b.cost;
+  const v=$("simVerdict");
+  v.className="verdict "+(simPnl>=0?"good":state.sim>=TREASURY_AVG?"mid":"bad");
+  v.textContent=`At ${fmt$(state.sim,0)}, your bag would be ${fmt$(simVal)} (${fmt$(simPnl)} vs. what you put in). `+
+    (state.sim>=TREASURY_AVG?"Even the corporate treasuries would be whole at this price.":
+     state.sim>=b.buy&&b.buy>0?"You'd be whole — the treasuries (avg $171) would still be waiting.":
+     "Both you and the treasuries would still be underwater. Buddy waits with you.");
+}
+function addAlert(p){
+  const msg=$("alertMsg");
+  if(!p||p<=0){ msg.className="msg err"; msg.textContent="Enter a price above $0."; return; }
+  if(state.alerts.some(a=>Math.abs(a-p)<0.01)){ msg.className="msg err"; msg.textContent=`You already have an alert at ${fmt$(p,2)}.`; return; }
+  state.alerts.push(Math.round(p*100)/100); state.alerts.sort((a,b)=>a-b); saveAlerts(); renderAlerts();
+  msg.className="msg ok"; msg.textContent=`Alert set at ${fmt$(p,2)} (simulated locally in this demo).`;
+}
+$("btnAddAlert").addEventListener("click",()=>addAlert(parseFloat($("alertPrice").value)));
+document.querySelectorAll(".preset-alert").forEach(ch=>ch.addEventListener("click",()=>{
+  const k=ch.dataset.kind;
+  addAlert(k==="breakeven"?state.buy:k==="treasury"?TREASURY_AVG:k==="half"?(state.price+state.buy)/2:state.price*2);
+}));
+$("simSlider").addEventListener("input",e=>{ state.sim=+e.target.value; renderAlerts(); });
+document.querySelectorAll(".sim-preset").forEach(ch=>ch.addEventListener("click",()=>{
+  state.sim=+ch.dataset.p; $("simSlider").value=state.sim; renderAlerts();
+}));
+
+/* ---------- what-if ---------- */
+function renderWhatIf(){
+  const pct=state.wi, price=state.price*(1+pct/100), b=bag();
+  $("wiPctLab").textContent=fmtPct(pct,0);
+  $("wiPctLab").className="big "+(pct<0?"neg":pct>0?"pos":"");
+  $("wiPriceLab").textContent=`SOL at ${fmt$(price,2)} (from ${fmt$(state.price,2)})`;
+  const treasurySol=TREASURY_ENTRY/TREASURY_AVG;
+  const scenarios=[-50,-25,0,50,100,197,300];
+  const rows=[...new Set([...scenarios,pct])].sort((a,b2)=>a-b2);
+  $("wiTable").querySelector("tbody").innerHTML=rows.map(s=>{
+    const p=state.price*(1+s/100), yv=b.amt*p, yp=yv-b.cost, tv=treasurySol*p, tp=tv-TREASURY_ENTRY;
+    return `<tr class="${s===pct?"hl":""}"><td>${fmtPct(s,0)}</td><td>${fmt$(p,2)}</td>
+      <td>${fmt$(yv)}</td><td class="${yp<0?"neg":"pos"}">${fmt$(yp)}</td>
+      <td>${fmt$(tv/1e6,0)}M</td><td class="${tp<0?"neg":"pos"}">${fmt$(tp/1e6,0)}M</td></tr>`;
+  }).join("");
+  const yv=b.amt*price, v=$("wiVerdict");
+  v.className="verdict "+(yv>=b.cost?"good":"mid");
+  v.textContent = yv>=b.cost
+    ? `At ${fmtPct(pct,0)} you'd be whole (${fmt$(yv)} vs ${fmt$(b.cost)} in). The 8 treasuries would hold ${fmt$(treasurySol*price/1e6,0)}M against $936M in.`
+    : `At ${fmtPct(pct,0)} your bag is ${fmt$(yv)} — still ${fmt$(b.cost-yv)} short of break-even. You need ${fmtPct(b.needPct,0)}; treasuries need +202%.`;
+}
+$("wiSlider").addEventListener("input",e=>{ state.wi=+e.target.value; renderWhatIf(); });
+document.querySelectorAll(".wi-preset").forEach(ch=>ch.addEventListener("click",()=>{
+  state.wi=+ch.dataset.p; $("wiSlider").value=state.wi; renderWhatIf();
+}));
+
+/* ---------- share ---------- */
+function caption(){
+  const b=bag(), n=cheaperCount();
+  return `Public companies averaged $171 buying SOL — all 8 that disclose cost are underwater (−67% in aggregate). My entry: ${fmt$(b.buy,2)}. I need ${b.needPct>0?fmtPct(b.needPct,0):"nothing, I'm in profit"} to break even, and I bought cheaper than ${n} of those 8 treasuries. Check yours with Break-Even Buddy 💛 (8 of 22 holders disclose; data by CoinGecko)`;
+}
+function renderCaption(){ $("captionText").textContent=caption(); }
+function drawCard(){
+  const cv=$("shareCanvas"), x=cv.getContext("2d"), b=bag(), n=cheaperCount();
+  const g=x.createLinearGradient(0,0,1200,675); g.addColorStop(0,"#FFF3E4"); g.addColorStop(.6,"#FFE4D6"); g.addColorStop(1,"#F6D9CF");
+  x.fillStyle=g; x.fillRect(0,0,1200,675);
+  x.fillStyle="#26221B"; x.font="800 34px system-ui"; x.fillText("◐ Break-Even Buddy",56,74);
+  x.font="900 64px system-ui";
+  x.fillText("Companies bought SOL at $171.",56,180);
+  x.fillStyle="#E85A3C"; x.fillText("All 8 that disclose are underwater.",56,258);
+  x.fillStyle="#26221B"; x.font="700 40px system-ui";
+  x.fillText(`My entry: ${fmt$(b.buy,2)} · I need ${b.needPct>0?fmtPct(b.needPct,0):"0% — in profit 🎉"} to break even`,56,356);
+  x.font="600 34px system-ui"; x.fillStyle="#5C5546";
+  x.fillText(`I bought cheaper than ${n} of the 8 disclosing treasuries.`,56,420);
+  x.fillText(`SOL now ${fmt$(state.price,2)} · Treasuries: $936M in, now ~$310M (-67%)`,56,478);
+  // entry bars mini
+  const rows=[...SNAP.disclosed.map(c=>({name:c.name,entry:c.entry})),{name:"You",entry:b.buy}]
+    .filter(r=>r.entry>0).sort((a,b2)=>a.entry-b2.entry);
+  const max=Math.max(...rows.map(r=>r.entry))*1.1, bw=1060/rows.length;
+  rows.forEach((r,i)=>{ const h=r.entry/max*110;
+    x.fillStyle=r.name==="You"?"#2E6BFF":"#C9BFA6";
+    x.beginPath(); x.roundRect(56+i*bw,612-h,bw-14,h,8); x.fill();
+    x.fillStyle="#26221B"; x.font="700 19px system-ui"; x.fillText(fmt$(r.entry,0),56+i*bw,612-h-10);
+  });
+  x.fillStyle="#7A7263"; x.font="600 22px system-ui";
+  x.fillText("8 of 22 public holders disclose cost · Data by CoinGecko · Not financial advice",56,652);
+}
+$("btnDlCard").addEventListener("click",()=>{ drawCard();
+  const a=document.createElement("a"); a.download="break-even-buddy-card.png";
+  a.href=$("shareCanvas").toDataURL("image/png"); a.click(); toast("Share card downloaded 📤"); });
+$("btnCopyCaption").addEventListener("click",async()=>{ await navigator.clipboard.writeText(caption()); toast("Caption copied 📋"); });
+$("btnTweet").addEventListener("click",()=>{
+  window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(caption()),"_blank","noopener");
+});
+
+/* ---------- live price + init ---------- */
+const snapDay=SNAP.captured_at.slice(0,10);
+["snapDate1","snapDate2","snapDate3"].forEach(id=>$(id).textContent=snapDay);
+renderAll(); drawCard();
+fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true")
+  .then(r=>r.json()).then(j=>{
+    if(j&&j.solana&&j.solana.usd){ state.price=j.solana.usd; state.change24=j.solana.usd_24h_change; state.live=true;
+      $("liveDot").classList.add("live");
+      $("liveBadge").textContent=`Live SOL ${fmt$(state.price,2)} · treasury snapshot ${snapDay}`;
+      renderAll(); drawCard();
+    } else throw new Error("no price");
+  }).catch(()=>{ $("liveBadge").textContent=`Snapshot data · ${snapDay} (live price unreachable)`; });
+</script>
+</body>
+</html>

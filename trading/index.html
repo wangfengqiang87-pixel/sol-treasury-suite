@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasury Overhang Desk — SOL treasury sell-pressure, sized</title>
+<meta name="description" content="A trading desk that turns public-company SOL treasury overhang into resistance bands, mNAV discounts and position sizing. Data: CoinGecko API.">
+<style>
+:root{
+  --bg:#f3efe6; --card:#fffdf7; --cream:#faf5ea; --ink:#1c1913; --muted:#6f675a;
+  --line:#e5dcc9; --amber:#b45309; --amber-bg:#fdf0dd; --red:#b3261e; --red-bg:#fbe9e7;
+  --green:#1e7a46; --green-bg:#e6f4ec; --blue:#2563eb; --dark:#211c12; --dark2:#2e2718;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 56px}
+header{background:linear-gradient(135deg,var(--dark),var(--dark2));color:#f5eedd;border-radius:0 0 26px 26px;padding:26px 0 20px;margin-bottom:18px}
+header .wrap{padding-bottom:0}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#e8b34b}
+h1{margin:6px 0 4px;font-size:clamp(28px,4.6vw,44px);line-height:1.08;letter-spacing:-.01em}
+.sub{color:#d8cdb4;max-width:760px;margin:0}
+.ticker{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tick{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px 12px;font:13px var(--mono)}
+.tick b{color:#fff;font-size:15px}
+.tick .lbl{color:#c9bb98;text-transform:uppercase;font-size:10px;letter-spacing:.1em;display:block}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font:600 12px var(--mono)}
+.badge.live{background:var(--green-bg);color:var(--green)}
+.badge.snap{background:var(--amber-bg);color:var(--amber)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+nav.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font:600 14px system-ui;cursor:pointer}
+nav.tabs button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+nav.tabs button:hover{border-color:var(--amber)}
+section.tab{display:none}
+section.tab.active{display:block}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g3,.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+@media(max-width:520px){.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 2px 10px rgba(60,45,10,.05)}
+.card h2{margin:0 0 6px;font-size:21px}
+.card h3{margin:0 0 8px;font-size:16px}
+.kpi .lbl{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kpi .num{font:700 clamp(30px,4vw,42px)/1.1 var(--mono);margin:4px 0}
+.kpi .note{color:var(--muted);font-size:13.5px}
+.red{color:var(--red)} .green{color:var(--green)} .amber{color:var(--amber)}
+.headline{font-size:clamp(20px,3vw,27px);font-weight:700;line-height:1.3;margin:0 0 8px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.bar{height:10px;background:#efe7d5;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--amber);transition:width .35s}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid #f0e8d8;vertical-align:top}
+td.num,th.num{text-align:right;font-family:var(--mono)}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--cream)}
+tr.sel td{background:var(--amber-bg)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font:600 12px var(--mono)}
+.pill.red{background:var(--red-bg);color:var(--red)} .pill.green{background:var(--green-bg);color:var(--green)}
+.pill.amber{background:var(--amber-bg);color:var(--amber)} .pill.grey{background:#efe9da;color:var(--muted)}
+button.btn{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:10px 18px;font:600 14px system-ui;cursor:pointer}
+button.btn.blue{background:var(--blue)}
+button.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.btn:hover{opacity:.88}
+input[type=range]{width:100%;accent-color:var(--amber)}
+input[type=number],input[type=text],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:14px system-ui;color:var(--ink)}
+label.f{display:block;font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+.field{margin-bottom:14px}
+.bigval{font:700 26px var(--mono)}
+.band{margin:12px 0}
+.band .row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-bottom:4px;flex-wrap:wrap}
+.track{position:relative;height:16px;background:#efe7d5;border-radius:99px}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#e8b34b,var(--amber))}
+.track .mark{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px}
+.track .sim{position:absolute;top:-7px;bottom:-7px;width:3px;background:var(--blue);border-radius:2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+.formula{background:var(--cream);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;font:13px var(--mono);overflow-x:auto;white-space:pre-wrap}
+.notice{background:var(--amber-bg);border:1px solid #f0d9ae;border-radius:14px;padding:12px 14px;font-size:13.5px}
+.logitem{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:#fff}
+.toast{opacity:0;pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;border-radius:999px;padding:10px 20px;font:600 14px system-ui;transition:transform .3s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{margin-top:26px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}
+.preset{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.preset button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:600 13px system-ui;cursor:pointer}
+.preset button.active{background:var(--amber);color:#fff;border-color:var(--amber)}
+.scorewrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.score{font:800 64px/1 var(--mono)}
+@media(max-width:640px){table{font-size:12.5px}td,th{padding:7px 5px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Trading &amp; Financial Markets · Long Tail Hackathon</div>
+    <h1>Treasury Overhang Desk</h1>
+    <p class="sub">Public companies sit on 18.8M SOL bought near the top. This desk turns that overhang into a trader's numbers: resistance bands, mNAV discounts, and position size.</p>
+    <div class="ticker" id="ticker"></div>
+    <div style="margin-top:12px"><span class="badge snap" id="dataBadge"><span class="dot"></span><span id="dataBadgeText">Loading data…</span></span></div>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="tabs" id="tabs">
+  <button data-tab="overhang" class="active">Overhang</button>
+  <button data-tab="bands">Resistance Bands</button>
+  <button data-tab="mnav">mNAV Desk</button>
+  <button data-tab="sizing">Position Sizing</button>
+  <button data-tab="log">Decision Log</button>
+  <button data-tab="method">Methodology</button>
+</nav>
+
+<!-- OVERHANG -->
+<section class="tab active" id="tab-overhang">
+  <div class="card" style="margin-bottom:14px">
+    <p class="headline" id="headline"></p>
+    <p class="muted" id="headlineSub" style="margin:0"></p>
+  </div>
+  <div class="grid g4" style="margin-bottom:14px" id="kpis"></div>
+  <div class="grid g2">
+    <div class="card">
+      <h2>Overhang score</h2>
+      <div class="scorewrap">
+        <div class="score" id="scoreNum">–</div>
+        <div style="flex:1;min-width:220px">
+          <div class="bar"><i id="scoreBar" style="width:0%"></i></div>
+          <p class="small muted" id="scoreVerdict" style="margin:8px 0 0"></p>
+        </div>
+      </div>
+      <div id="scoreParts" style="margin-top:14px"></div>
+      <p class="small muted">Heuristic composite, formula published in Methodology. It sizes risk; it is not a price forecast.</p>
+    </div>
+    <div class="card">
+      <h2>What breaks the exit?</h2>
+      <p class="small muted" style="margin-top:0">Treasury value vs. on-chain SOL pool reserves (top 15 pools, CoinGecko onchain megafilter). Drag to test a treasury sell-off.</p>
+      <label class="f">Treasury sold: <span id="sellPctVal">5%</span></label>
+      <input type="range" id="sellPct" min="0" max="30" step="0.5" value="5">
+      <div id="exitMath" style="margin-top:10px"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2>Concentration — who holds the overhang</h2>
+    <div id="concBars"></div>
+    <p class="small muted" id="concNote"></p>
+  </div>
+</section>
+
+<!-- BANDS -->
+<section class="tab" id="tab-bands">
+  <div class="card" style="margin-bottom:14px">
+    <h2>Break-even resistance bands</h2>
+    <p class="muted" style="margin-top:0">Only <b>8 of 22</b> treasury companies disclose entry value; all 8 are underwater. Each band is that company's disclosed break-even price (entry value ÷ holdings). As SOL rallies into a band, that holder reaches break-even — the classic zone where trapped supply can sell. Undisclosed holders are excluded, never estimated.</p>
+    <div class="grid g2">
+      <div>
+        <label class="f">Simulated SOL price: <span id="simPriceVal"></span></label>
+        <input type="range" id="simPrice" min="20" max="400" step="1">
+        <div class="legend"><span>■ black tick = current price</span><span style="color:var(--blue)">■ blue tick = simulated price</span><span>bar = distance to break-even</span></div>
+      </div>
+      <div>
+        <label class="f">If unlocked holders sell: <span id="unlockSellVal">5%</span> of their SOL</label>
+        <input type="range" id="unlockSell" min="0" max="25" step="1" value="5">
+        <div id="unlockMath" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div id="bandChart"></div>
+    <div style="overflow-x:auto"><table id="bandTable"></table></div>
+  </div>
+</section>
+
+<!-- MNAV -->
+<section class="tab" id="tab-mnav">
+  <div class="card" style="margin-bottom:14px">
+    <h2>mNAV discount desk</h2>
+    <p class="muted" style="margin-top:0">mNAV below 1.0× means the equity trades under the value of its SOL treasury — a possible discounted route to SOL exposure, with equity, leverage and governance risk attached. 9 of 22 companies report mNAV in CoinGecko entity data.</p>
+    <div class="preset" id="mnavFilters">
+      <button data-f="all" class="active">All with mNAV</button>
+      <button data-f="discount">Discount only (&lt;1.0×)</button>
+      <button data-f="pure">Pure-play treasury (100%)</button>
+    </div>
+    <div style="overflow-x:auto"><table id="mnavTable"></table></div>
+    <p class="small muted">Click a row to run it through the discount calculator. Implied share price = mNAV × treasury asset value per share (derived, labelled as such). Galaxy Digital and Lion Group are not SOL-driven businesses; their mNAV is shown for completeness and flagged.</p>
+  </div>
+  <div class="card">
+    <h3 id="calcTitle">Discount calculator</h3>
+    <div class="grid g2">
+      <div>
+        <div class="field"><label class="f">Capital to deploy (USD)</label><input type="number" id="calcCapital" value="10000" min="0" step="100"></div>
+        <div class="field"><label class="f">Assumed mNAV re-rating target (×)</label><input type="number" id="calcTarget" value="1.0" min="0.1" step="0.05"></div>
+      </div>
+      <div id="calcOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SIZING -->
+<section class="tab" id="tab-sizing">
+  <div class="grid g2">
+    <div class="card">
+      <h2>Position sizing under overhang</h2>
+      <div class="preset" id="sizePresets">
+        <button data-p="conservative">Conservative</button>
+        <button data-p="base" class="active">Base</button>
+        <button data-p="aggressive">Aggressive</button>
+      </div>
+      <div class="field"><label class="f">Portfolio value (USD)</label><input type="number" id="szPortfolio" value="50000" min="0" step="1000"></div>
+      <div class="field"><label class="f">Risk budget per trade (% of portfolio): <span id="szRiskVal">1.0%</span></label><input type="range" id="szRisk" min="0.1" max="5" step="0.1" value="1"></div>
+      <div class="field"><label class="f">Stop distance below entry (%): <span id="szStopVal">25%</span></label><input type="range" id="szStop" min="5" max="70" step="1" value="25"></div>
+      <div class="field"><label class="f">Conviction (0–10): <span id="szConvVal">5</span></label><input type="range" id="szConv" min="0" max="10" step="1" value="5"></div>
+      <div class="notice">Sizing heuristic only — not investment advice. The overhang haircut shrinks size when treasury exit coverage and concentration are extreme; the formula is published below and in Methodology.</div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px"><h3>Suggested size</h3><div id="sizeOut"></div></div>
+      <div class="card">
+        <h3>Your current SOL (Solana, read-only)</h3>
+        <p class="small muted" style="margin-top:0">Connect Phantom or paste any Solana address. Balance is read from public Solana RPC — no signing, no seed phrase, ever.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn" id="phantomBtn">Connect Phantom (read-only)</button>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="addrInput" placeholder="Paste Solana address…" style="flex:1">
+          <button class="btn blue" id="addrBtn">Read balance</button>
+        </div>
+        <div id="walletOut" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Scenario table at suggested size</h3>
+    <div style="overflow-x:auto"><table id="scenarioTable"></table></div>
+    <div class="formula" id="sizeFormula" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- LOG -->
+<section class="tab" id="tab-log">
+  <div class="grid g2">
+    <div class="card">
+      <h2>Paper decision log</h2>
+      <p class="small muted" style="margin-top:0">Record the call before the market grades it. Stored only in your browser (localStorage), exportable any time.</p>
+      <div class="field"><label class="f">Stance</label>
+        <select id="logStance"><option>Buy</option><option>Watch</option><option>Avoid</option><option>Trim</option></select></div>
+      <div class="field"><label class="f">SOL price at decision (USD)</label><input type="number" id="logPrice" step="0.01"></div>
+      <div class="field"><label class="f">Planned size (USD)</label><input type="number" id="logSize" step="100" placeholder="e.g. 5000"></div>
+      <div class="field"><label class="f">Thesis — which overhang number drives this?</label><textarea id="logThesis" rows="3" placeholder="e.g. mNAV 0.44x on Forward is too deep; bands start at $109"></textarea></div>
+      <div class="field"><label class="f">Invalidation</label><input type="text" id="logInvalid" placeholder="e.g. SOL closes below $45 or a treasury sells"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="logAdd">Add to log</button>
+        <button class="btn ghost" id="logExample">Load example</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Your log <span class="pill grey" id="logCount">0</span></h3>
+      <div id="logList"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn blue" id="logExportJson">Export JSON</button>
+        <button class="btn ghost" id="logExportCsv">Export CSV</button>
+        <button class="btn ghost" id="logClear">Clear all</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section class="tab" id="tab-method">
+  <div class="card">
+    <h2>Methodology &amp; data honesty</h2>
+    <div id="methodBody"></div>
+  </div>
+</section>
+
+<footer>
+  <p>Data: <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> (public treasury, entity mNAV, onchain megafilter) · Solana public RPC for wallet balances. Built for the CoinGecko × Superteam Long Tail hackathon, Trading &amp; Financial Markets track. Not investment advice.</p>
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"price":{"usd":56.45,"usd_market_cap":33552487208.560486,"usd_24h_change":-6.487337494216214},"treasury":{"total_holdings":18822495.38,"total_value_usd":1062517101.0011462,"market_cap_dominance":3.17,"companies":[{"name":"Forward Industries","symbol":"FWDI.US","country":"US","total_holdings":8727694.0,"total_entry_value_usd":0.0,"total_current_value_usd":492672408.2056912,"percentage_of_total_supply":1.469},{"name":"DeFi Development Corp.","symbol":"DFDV.US","country":"US","total_holdings":2600948.0,"total_entry_value_usd":0.0,"total_current_value_usd":146821750.9433507,"percentage_of_total_supply":0.438},{"name":"Upexi","symbol":"UPXI.US","country":"US","total_holdings":2173204.0,"total_entry_value_usd":325341218.0,"total_current_value_usd":122675892.18896091,"percentage_of_total_supply":0.366},{"name":"Solana Company","symbol":"HSDT.US","country":"US","total_holdings":2064717.0,"total_entry_value_usd":455149000.0,"total_current_value_usd":116551874.60206902,"percentage_of_total_supply":0.347},{"name":"Galaxy Digital Holdings Ltd","symbol":"GLXY.US","country":"US","total_holdings":760835.0,"total_entry_value_usd":96870000.0,"total_current_value_usd":42948619.841297954,"percentage_of_total_supply":0.128},{"name":"Yueda Digital Holding","symbol":"YDKG.US","country":"KY","total_holdings":749965.0,"total_entry_value_usd":0.0,"total_current_value_usd":42335015.71205191,"percentage_of_total_supply":0.126},{"name":"SOL Strategies","symbol":"HODL.CN","country":"CA","total_holdings":533040.0,"total_entry_value_usd":0.0,"total_current_value_usd":30089746.555042107,"percentage_of_total_supply":0.09},{"name":"Phoenix Group PLC","symbol":"PHX.AD","country":"AE","total_holdings":508074.0,"total_entry_value_usd":0.0,"total_current_value_usd":28680432.784043342,"percentage_of_total_supply":0.086},{"name":"BitGo Holdings","symbol":"BTGO.US","country":"US","total_holdings":318375.0,"total_entry_value_usd":34833000.0,"total_current_value_usd":17972052.865566432,"percentage_of_total_supply":0.054},{"name":"DeFi Technologies","symbol":"DEFI.NE","country":"CA","total_holdings":61000.0,"total_entry_value_usd":0.0,"total_current_value_usd":3443408.6369832815,"percentage_of_total_supply":0.01},{"name":"KIDZ AI Inc (formerly Classover Holdings)","symbol":"KIDZ.US","country":"US","total_holdings":57793.0,"total_entry_value_usd":8550000.0,"total_current_value_usd":3262375.6615930293,"percentage_of_total_supply":0.01},{"name":"WIZE Inc (formerly Mobcast Holdings Inc.)","symbol":"3664.T","country":"JP","total_holdings":50811.67,"total_entry_value_usd":5796190.66,"total_current_value_usd":2868284.317008923,"percentage_of_total_supply":0.009},{"name":"SOLAI Limited (formerly BIT Mining)","symbol":"SLAI.US","country":"US","total_holdings":44412.0,"total_entry_value_usd":0.0,"total_current_value_usd":2507027.2850115,"percentage_of_total_supply":0.007},{"name":"Torrent Capital","symbol":"TORR.V","country":"CA","total_holdings":40039.0,"total_entry_value_usd":6483925.95,"total_current_value_usd":2260174.4002651414,"percentage_of_total_supply":0.007},{"name":"Neptune Digital Assets","symbol":"NDA.V","country":"CA","total_holdings":33312.0,"total_entry_value_usd":0.0,"total_current_value_usd":1880439.8117243783,"percentage_of_total_supply":0.006},{"name":"Exodus Movement","symbol":"EXOD.US","country":"US","total_holdings":20673.0,"total_entry_value_usd":0.0,"total_current_value_usd":1166976.8320058258,"percentage_of_total_supply":0.003},{"name":"DigitalX","symbol":"DCC.AX","country":"AU","total_holdings":20423.0,"total_entry_value_usd":0.0,"total_current_value_usd":1152864.5015263862,"percentage_of_total_supply":0.003},{"name":"Linekong Interactive Group Co., Ltd","symbol":"8267.HK","country":"CN","total_holdings":18205.0,"total_entry_value_usd":3003825.0,"total_current_value_usd":1027659.9055127974,"percentage_of_total_supply":0.003},{"name":"The Brooker Group","symbol":"BTC.BK","country":"TH","total_holdings":14706.0,"total_entry_value_usd":0.0,"total_current_value_usd":830143.7281225597,"percentage_of_total_supply":0.002},{"name":"DevvStream","symbol":"DEVS","country":"CA","total_holdings":12127.64,"total_entry_value_usd":0.0,"total_current_value_usd":684597.0544626873,"percentage_of_total_supply":0.002},{"name":"Lion Group Holding","symbol":"LGHL.US","country":"SG","total_holdings":10820.0,"total_entry_value_usd":0.0,"total_current_value_usd":610781.6631501493,"percentage_of_total_supply":0.002},{"name":"Pioneer AI Foundry Inc","symbol":"JPEG.NE","country":"CA","total_holdings":1321.0700000000002,"total_entry_value_usd":0.0,"total_current_value_usd":74573.50570589352,"percentage_of_total_supply":0.0},{"name":"Remixpoint","symbol":"3825.T","country":"JP","total_holdings":0.0,"total_entry_value_usd":2576063.18,"total_current_value_usd":0.0,"percentage_of_total_supply":0.0},{"name":"SkyAI Inc (formerly Sharps Technology)","symbol":"SKYA.US","country":"US","total_holdings":0.0,"total_entry_value_usd":403063288.0,"total_current_value_usd":0.0,"percentage_of_total_supply":0.0}]},"analyst":{"captured_at":"2026-12-11T14:38:53.109666+00:00","plan":"CoinGecko Analyst (hackathon access)","companies":[{"name":"Forward Industries","symbol":"FWDI.US","entity_id":"forward-industries","m_nav":0.42,"total_asset_value_per_share_usd":6.457889739227831,"amount_per_share":0.11440154672958448,"entity_value_usd_percentage":100.0,"website_url":"https://forwardindustries.com/investors/press-releases/","twitter_screen_name":"FWDind","transactions":[{"date":1757894400000,"type":"buy","holding_net_change":6822000.0,"holding_balance":6822000.0,"transaction_value_usd":1582704000.0,"source_url":"https://www.businesswire.com/news/home/20250914533324/en/Forward-Industries-Now-Holds-More-Than-6.8-Million-SOL-Tokens-as-It-Commences-Solana-Treasury-Strategy"},{"date":1760486400000,"type":"buy","holding_net_change":49599.06,"holding_balance":6871599.06,"transaction_value_usd":3448143.2,"source_url":"https://otp.tools.investis.com/clients/us/forward_industries1/usn/usnews-story.aspx?cid=565&newsid=102731"},{"date":1763251200000,"type":"buy","holding_net_change":38969.0,"holding_balance":6910568.0,"transaction_value_usd":0.0,"source_url":"https://www.businesswire.com/news/home/20251117292229/en/Forward-Industries-Total-Holdings-Rise-to-6.9-Million-SOL-as-of-November-15-2025"},{"date":1767139200000,"type":"buy","holding_net_change":51933.0,"holding_balance":6962501.0,"transaction_value_usd":0.0,"source_url":"https://www.sec.gov/Archives/edgar/data/38264/000168316826001997/forward_ex9901.htm"},{"date":1773705600000,"type":"buy","holding_net_change":51035.0,"holding_balance":7013536.0,"transaction_value_usd":0.0,"source_url":"https://www.sec.gov/Archives/edgar/data/38264/000168316826001997/forward_ex9901.htm"},{"date":1782777600000,"type":"buy","holding_net_change":508618.0,"holding_balance":7552698.0,"transaction_value_usd":39500000.0,"source_url":"https://www.globenewswire.com/news-release/2026/07/01/3320680/0/en/forward-industries-expands-solana-treasury-by-over-500k-sol-in-fiscal-q3-2026-now-holds-over-7-5m-sol.html"},{"date":1785715200000,"type":"buy","holding_net_change":254324.0,"holding_balance":7807022.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/08/12/3344072/0/en/forward-industries-reports-fiscal-third-quarter-2026-financial-and-operating-results.html"},{"date":1789948800000,"type":"buy","holding_net_change":356978.0,"holding_balance":8164000.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/09/21/3365847/0/en/forward-industries-sol-holdings-rise-to-approximately-8-16-million-sol.html"},{"date":1790812800000,"type":"buy","holding_net_change":337298.0,"holding_balance":8501298.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/10/01/3373414/0/en/forward-industries-grows-sol-holdings-by-949k-to-8-5-million-sol-in-fiscal-fourth-quarter-increasing-sol-per-share-to-0-0806.html"},{"date":1794268800000,"type":"buy","holding_net_change":226396.0,"holding_balance":8727694.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/11/10/3400206/0/en/forward-industries-grows-sol-holdings-to-approximately-8-7-million-sol-increasing-sol-per-share-to-0-0824.html"}],"holding_chart":[[1767139200000,6962501.0],[1773705600000,7013536.0],[1782777600000,7552698.0],[1785715200000,7807022.0],[1789948800000,8164000.0],[1790812800000,8501298.0],[1794268800000,8727694.0]]},{"name":"DeFi Development Corp.","symbol":"DFDV.US","entity_id":"defi-dev","m_nav":0.92,"total_asset_value_per_share_usd":4.500973496147278,"amount_per_share":0.07973476639284999,"entity_value_usd_percentage":100.0,"website_url":"https://defidevcorp.com/","twitter_screen_name":"defidevcorp","transactions":[{"date":1744070400000,"type":"buy","holding_net_change":2858.0,"holding_balance":2858.0,"transaction_value_usd":300775.92,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1744156800000,"type":"buy","holding_net_change":36044.0,"holding_balance":38902.0,"transaction_value_usd":4243820.56,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1744243200000,"type":"buy","holding_net_change":44158.0,"holding_balance":83060.0,"transaction_value_usd":4922733.84,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1744502400000,"type":"buy","holding_net_change":1010.0,"holding_balance":84070.0,"transaction_value_usd":130189.0,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1744588800000,"type":"buy","holding_net_change":79557.0,"holding_balance":163627.0,"transaction_value_usd":10480043.61,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1745280000000,"type":"buy","holding_net_change":88164.0,"holding_balance":251791.0,"transaction_value_usd":11507165.28,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1745366400000,"type":"buy","holding_net_change":65305.0,"holding_balance":317096.0,"transaction_value_usd":8463528.0,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1746489600000,"type":"buy","holding_net_change":82405.0,"holding_balance":399501.0,"transaction_value_usd":11172469.9,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1746662400000,"type":"buy","holding_net_change":20473.0,"holding_balance":419974.0,"transaction_value_usd":2977388.39,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1747008000000,"type":"buy","holding_net_change":172670.0,"holding_balance":592644.0,"transaction_value_usd":23622982.7,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1747267200000,"type":"buy","holding_net_change":16447.0,"holding_balance":609092.0,"transaction_value_usd":2296988.02,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1751500800000,"type":"buy","holding_net_change":17760.0,"holding_balance":626852.0,"transaction_value_usd":2700000.0,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1751932800000,"type":"buy","holding_net_change":47272.0,"holding_balance":674124.0,"transaction_value_usd":7000000.0,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1752105600000,"type":"buy","holding_net_change":153225.0,"holding_balance":827349.0,"transaction_value_usd":23700000.0,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1752192000000,"type":"buy","holding_net_change":10758.0,"holding_balance":838107.0,"transaction_value_usd":1700000.0,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1753056000000,"type":"buy","holding_net_change":140383.0,"holding_balance":978490.0,"transaction_value_usd":18700000.0,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1753747200000,"type":"buy","holding_net_change":181303.0,"holding_balance":1159793.0,"transaction_value_usd":28200000.0,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1754265600000,"type":"buy","holding_net_change":110466.0,"holding_balance":1270259.0,"transaction_value_usd":18400000.0,"source_url":"https://defidevcorp.com/?tab=Purchases"},{"date":1754956800000,"type":"buy","holding_net_change":4523.0,"holding_balance":1274782.0,"transaction_value_usd":808124.41,"source_url":""},{"date":1755216000000,"type":"buy","holding_net_change":110000.0,"holding_balance":1384782.0,"transaction_value_usd":22184800.0,"source_url":"https://www.globenewswire.com/news-release/2025/08/15/3134223/0/en/DeFi-Dev-Corp-Purchases-22M-SOL-Grows-Treasury-to-1-42M-SOL.html"},{"date":1756339200000,"type":"buy","holding_net_change":407247.0,"holding_balance":1792029.0,"transaction_value_usd":76961538.06,"source_url":"https://www.globenewswire.com/news-release/2025/08/28/3140932/0/en/DeFi-Dev-Corp-Purchases-77M-SOL-Following-Recent-Equity-Raise.html"},{"date":1756944000000,"type":"buy","holding_net_change":196141.0,"holding_balance":2027817.0,"transaction_value_usd":39769549.16,"source_url":"https://www.globenewswire.com/news-release/2025/09/04/3144760/0/en/DeFi-Development-Corp-Acquires-196-141-SOL-Surpasses-2-Million-in-Total-SOL-Treasury-Holdings.html"},{"date":1758067200000,"type":"buy","holding_net_change":62745.0,"holding_balance":2095748.0,"transaction_value_usd":6700000.0,"source_url":"https://www.globenewswire.com/news-release/2025/09/17/3151591/0/en/DeFi-Development-Corp-Acquires-15M-of-SOL.html"},{"date":1760572800000,"type":"buy","holding_net_change":86307.0,"holding_balance":2195926.0,"transaction_value_usd":9572309.37,"source_url":"https://www.globenewswire.com/news-release/2025/10/16/3167939/0/en/DeFi-Development-Corp-Acquires-86-307-SOL.html"},{"date":1769817600000,"type":"buy","holding_net_change":25403.0,"holding_balance":2221329.0,"transaction_value_usd":0.0,"source_url":"https://defidevcorp.beehiiv.com/p/jan-2026"},{"date":1774915200000,"type":"buy","holding_net_change":1745.0,"holding_balance":2223074.0,"transaction_value_usd":0.0,"source_url":"https://defidevcorp.beehiiv.com/p/mar-2026-recap"},{"date":1778630400000,"type":"buy","holding_net_change":71502.0,"holding_balance":2294576.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/05/13/3294454/0/en/defi-development-corp-reports-q1-2026-results-repurchases-4-4m-of-convertibles-at-41-discount.html"},{"date":1786492800000,"type":"buy","holding_net_change":16947.0,"holding_balance":2311523.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/08/12/3344093/0/en/defi-development-corp-reports-q2-2026-results-grows-sol-per-share-24-year-over-year-outlines-q3-cost-efficiencies-and-capital-structure-simplification.html"},{"date":1787788800000,"type":"buy","holding_net_change":21909.0,"holding_balance":2333432.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/08/27/3352003/0/en/dfdv-resumes-sol-purchases-expands-treasury-to-2-33m-sol-and-sol-equivalents.html"},{"date":1789344000000,"type":"buy","holding_net_change":55491.0,"holding_balance":2388923.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/09/14/3361102/0/en/dfdv-expands-sol-treasury-to-2-39-million-sol-and-establishes-300-million-chad-atm-to-fuel-continued-growth.html"},{"date":1789948800000,"type":"buy","holding_net_change":101381.0,"holding_balance":2490304.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/09/21/3365490/0/en/dfdv-grows-sol-treasury-4-in-one-week-as-accumulation-accelerates.html"},{"date":1790553600000,"type":"buy","holding_net_change":47706.0,"holding_balance":2538010.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/09/28/3369824/0/en/dfdv-grows-sol-treasury-10-in-just-6-weeks-surpassing-2-5-million-sol-held.html"},{"date":1791158400000,"type":"buy","holding_net_change":26203.0,"holding_balance":2564213.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/10/05/3374471/0/en/dfdv-preliminary-q3-26-estimates-indicate-double-digit-sps-growth-and-more-than-100-nav-per-share-growth-in-q3-sol-treasury-growth-rises-to-11-since-august-12.html"},{"date":1791763200000,"type":"buy","holding_net_change":22070.0,"holding_balance":2586283.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/10/12/3378819/0/en/dfdv-continues-accumulating-sol-as-treasury-growth-rises-to-12-since-august-12-chad-hits-record-highs-despite-crypto-selloff.html"},{"date":1792368000000,"type":"buy","holding_net_change":3983.0,"holding_balance":2590266.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/10/26/3388037/0/en/index.html"},{"date":1792972800000,"type":"buy","holding_net_change":5346.0,"holding_balance":2595612.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/10/26/3388037/0/en/index.html"},{"date":1793577600000,"type":"buy","holding_net_change":5336.0,"holding_balance":2600948.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2026/11/02/3393117/0/en/defi-development-corp-surpasses-2-6-million-sol-as-chad-s-14-annualized-dividend-rate-takes-effect.html"}],"holding_chart":[[1769817600000,2221329.0],[1774915200000,2223074.0],[1778630400000,2294576.0],[1786492800000,2311523.0],[1787788800000,2333432.0],[1789344000000,2388923.0],[1789948800000,2490304.0],[1790553600000,2538010.0],[1791158400000,2564213.0],[1791763200000,2586283.0],[1792368000000,2590266.0],[1792972800000,2595612.0],[1793577600000,2600948.0]]},{"name":"Upexi","symbol":"UPXI.US","entity_id":"upexi","m_nav":1.86,"total_asset_value_per_share_usd":1.3911985959283388,"amount_per_share":0.02464508958947607,"entity_value_usd_percentage":100.0,"website_url":"https://www.upexi.com/","twitter_screen_name":"UpexiTreasury","transactions":[{"date":1745884800000,"type":"buy","holding_net_change":45733.0,"holding_balance":45733.0,"transaction_value_usd":6699884.5,"source_url":"https://ir.upexi.com/news-events/press-releases/detail/104/correction-from-source-upexi-purchases-45733-solana"},{"date":1746489600000,"type":"buy","holding_net_change":155767.0,"holding_balance":201500.0,"transaction_value_usd":23126726.49,"source_url":"https://ir.upexi.com/news-events/press-releases/detail/105/upexi-increases-solana-treasury-to-201500-solana-tokens"},{"date":1747008000000,"type":"buy","holding_net_change":326347.0,"holding_balance":527847.0,"transaction_value_usd":44128641.34,"source_url":"https://ir.upexi.com/news-events/press-releases/detail/106/upexi-buys-discounted-locked-sol-surpasses-100-million-of"},{"date":1747353600000,"type":"buy","holding_net_change":69155.0,"holding_balance":597002.0,"transaction_value_usd":0.0,"source_url":"https://ir.upexi.com/news-events/press-releases/detail/107/upexi-reports-first-quarter-2025-financial-results-and"},{"date":1748390400000,"type":"buy","holding_net_change":77879.0,"holding_balance":674881.0,"transaction_value_usd":11798668.5,"source_url":"https://ir.upexi.com/news-events/press-releases/detail/111/upexi-inc-buys-additional-locked-sol-at-a-discount-for"},{"date":1751932800000,"type":"buy","holding_net_change":60811.0,"holding_balance":735692.0,"transaction_value_usd":0.0,"source_url":"https://ir.upexi.com/news-events/press-releases/detail/120/upexi-inc-june-2025-monthly-update"},{"date":1752710400000,"type":"buy","holding_net_change":914308.0,"holding_balance":1650000.0,"transaction_value_usd":0.0,"source_url":"https://ir.upexi.com/news-events/press-releases/detail/123/upexi-announces-closing-of-approximately-150-million"},{"date":1753056000000,"type":"buy","holding_net_change":100000.0,"holding_balance":1818809.0,"transaction_value_usd":0.0,"source_url":"https://ir.upexi.com/news-events/press-releases/detail/124/upexi-grows-treasury-to-1-819-million-sol-worth-331"},{"date":1753228800000,"type":"buy","holding_net_change":83000.0,"holding_balance":1901809.0,"transaction_value_usd":16711220.0,"source_url":"https://ir.upexi.com/news-events/press-releases/detail/125/upexi-purchases-83000-sol-grows-treasury-to-1-9-million"},{"date":1754265600000,"type":"buy","holding_net_change":98709.0,"holding_balance":2000518.0,"transaction_value_usd":0.0,"source_url":"https://ir.upexi.com/news-events/press-releases/detail/128/upexi-surpasses-2-million-sol-in-its-treasury"},{"date":1757548800000,"type":"buy","holding_net_change":17901.0,"holding_balance":2018419.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2025/09/11/3148495/0/en/Upexi-Adjusted-SOL-per-Share-Increases-129-Since-Treasury-Launch.html"},{"date":1767139200000,"type":"buy","holding_net_change":154785.0,"holding_balance":2173204.0,"transaction_value_usd":19341218.0,"source_url":"https://ir.upexi.com/news-events/press-releases/detail/153/upexi-reports-fiscal-second-quarter-2026-financial-results"}],"holding_chart":[[1767139200000,2173204.0]]},{"name":"Solana Company","symbol":"HSDT.US","entity_id":"solana-company","m_nav":null,"total_asset_value_per_share_usd":1.790351403877426,"amount_per_share":0.031716083436498975,"entity_value_usd_percentage":100.0,"website_url":"https://www.solanacompany.co/","twitter_screen_name":"Solana_Company","transactions":[{"date":1758499200000,"type":"buy","holding_net_change":760190.0,"holding_balance":760190.0,"transaction_value_usd":175603890.0,"source_url":"https://www.globenewswire.com/news-release/2025/09/22/3153779/0/en/Helius-NASDAQ-HSDT-Begins-Purchases-of-SOL-the-Native-Asset-of-Solana-Blockchain.html"},{"date":1759708800000,"type":"buy","holding_net_change":1439810.0,"holding_balance":2200000.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2025/10/06/3161658/0/en/Solana-Company-NASDAQ-HSDT-Formerly-Helius-Continues-Amassing-SOL-the-Native-Asset-of-Solana-Blockchain.html"},{"date":1761696000000,"type":"buy","holding_net_change":100000.0,"holding_balance":2300000.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2025/10/29/3176511/0/en/Solana-Company-Announces-Updated-SOL-Holdings-and-Industry-Leading-Staking-Yield.html"},{"date":1767139200000,"type":"sell","holding_net_change":-235283.0,"holding_balance":2064717.0,"transaction_value_usd":0.0,"source_url":"https://ir.solanacompany.co/static-files/2485a08c-807a-46c0-8c97-88e142ec24c3"}],"holding_chart":[[1767139200000,2064717.0]]},{"name":"Galaxy Digital Holdings Ltd","symbol":"GLXY.US","entity_id":"galaxy-digital-holdings-ltd","m_nav":5.76,"total_asset_value_per_share_usd":3.1503202947037106,"amount_per_share":0.0019553713698278077,"entity_value_usd_percentage":3.502,"website_url":"https://www.galaxy.com/","twitter_screen_name":"GalaxyHQ","transactions":[{"date":1754352000000,"type":"buy","holding_net_change":1098828.0,"holding_balance":1098828.0,"transaction_value_usd":165717000.0,"source_url":"https://d18rn0p25nwr6d.cloudfront.net/CIK-0001859392/379a5701-72b8-4ee3-8ba7-724e70fc5564.html#"},{"date":1759190400000,"type":"sell","holding_net_change":-439621.0,"holding_balance":659207.0,"transaction_value_usd":28662000.0,"source_url":"https://d18rn0p25nwr6d.cloudfront.net/CIK-0001859392/aee7e280-0073-4cda-9dbd-0c9258d64b44.pdf"},{"date":1767139200000,"type":"buy","holding_net_change":116082.0,"holding_balance":775289.0,"transaction_value_usd":0.0,"source_url":"https://investor.galaxy.com/static-files/c50e544d-81dd-4d8b-93e7-3e408b9bbbc7"},{"date":1774915200000,"type":"sell","holding_net_change":-189096.0,"holding_balance":586193.0,"transaction_value_usd":0.0,"source_url":"https://investor.galaxy.com/static-files/b7ffbebc-97a9-45a6-98f6-22c174683d55"},{"date":1782777600000,"type":"buy","holding_net_change":174642.0,"holding_balance":760835.0,"transaction_value_usd":0.0,"source_url":"https://investor.galaxy.com/static-files/828a6f22-b8eb-4390-bd2f-e67d73312b6b"}],"holding_chart":[[1767139200000,775289.0],[1774915200000,586193.0],[1782777600000,760835.0]]},{"name":"Yueda Digital Holding","symbol":"YDKG.US","entity_id":"yueda-digital-holding","m_nav":null,"total_asset_value_per_share_usd":19.596386069655694,"amount_per_share":0.13537274368231048,"entity_value_usd_percentage":38.981,"website_url":"http://www.airnetgroup.cn/","twitter_screen_name":null,"transactions":[{"date":1756944000000,"type":"buy","holding_net_change":296367.0,"holding_balance":296367.0,"transaction_value_usd":0.0,"source_url":"https://airnettechnology.gcs-web.com/news-releases/news-release-details/airnet-receives-solana-warrant-exercise"},{"date":1757376000000,"type":"buy","holding_net_change":453598.0,"holding_balance":749965.0,"transaction_value_usd":0.0,"source_url":"https://airnettechnology.gcs-web.com/news-releases/news-release-details/investor-support-airnets-strategy-continues-additional-sol"}],"holding_chart":[]},{"name":"SOL Strategies","symbol":"HODL.CN","entity_id":"sol-strategies","m_nav":2.36,"total_asset_value_per_share_usd":0.761677715408651,"amount_per_share":0.013498100785008862,"entity_value_usd_percentage":100.0,"website_url":"https://solstrategies.io/","twitter_screen_name":"solstrategies_","transactions":[{"date":1718150400000,"type":"buy","holding_net_change":6131.0,"holding_balance":6131.0,"transaction_value_usd":915358.3,"source_url":"https://solstrategies.io/cypherpunk-holdings-announces-successful-completion-of-normal-course-issuer-bid/"},{"date":1721088000000,"type":"buy","holding_net_change":56872.0,"holding_balance":63003.0,"transaction_value_usd":9094970.24,"source_url":"https://solstrategies.io/cypherpunk-announces-corporate-update-on-current-solana-holdings-solana-staking-activity-and-solana-trading-strategy/"},{"date":1722384000000,"type":"buy","holding_net_change":23291.0,"holding_balance":86294.0,"transaction_value_usd":4170020.64,"source_url":"https://solstrategies.io/cypherpunk-announces-corporate-update-on-current-holdings/"},{"date":1727913600000,"type":"buy","holding_net_change":14469.0,"holding_balance":100763.0,"transaction_value_usd":2032171.05,"source_url":"https://solstrategies.io/cypherpunk-announces-corporate-update-on-current-solana-holdings-solana-staking-activity-and-solana-trading-strategy/"},{"date":1728518400000,"type":"buy","holding_net_change":4131.0,"holding_balance":104894.0,"transaction_value_usd":630142.74,"source_url":"https://solstrategies.io/sol-strategies-boosts-sol-holdings/"},{"date":1730160000000,"type":"buy","holding_net_change":12389.0,"holding_balance":117283.0,"transaction_value_usd":2206976.46,"source_url":"https://solstrategies.io/sol-strategies-sells-bitcoin-buys-solana/"},{"date":1733875200000,"type":"buy","holding_net_change":13853.0,"holding_balance":131136.0,"transaction_value_usd":3295767.23,"source_url":"https://solstrategies.io/sol-strategies-sells-bitcoin-to-increase-solana-holdings/"},{"date":1737936000000,"type":"buy","holding_net_change":19100.0,"holding_balance":150236.0,"transaction_value_usd":4604437.0,"source_url":"https://solstrategies.io/sol-strategies-purchases-19100-solana-increases-overall-holdings-to-58-4m-cad/"},{"date":1739145600000,"type":"buy","holding_net_change":24372.0,"holding_balance":174608.0,"transaction_value_usd":4885367.4,"source_url":"https://solstrategies.io/sol-strategies-purchases-24374-sol-increases-total-sol-holdings-by-cad-7-3-million-to-214342-sol/"},{"date":1739836800000,"type":"buy","holding_net_change":12456.0,"holding_balance":187064.0,"transaction_value_usd":2216171.52,"source_url":"https://solstrategies.io/sol-strategies-purchases-12456-sol-increases-total-sol-holdings-by-cad-3-6-million-to-226798-sol/"},{"date":1740268800000,"type":"buy","holding_net_change":10354.0,"holding_balance":197418.0,"transaction_value_usd":1783062.34,"source_url":"https://solstrategies.io/sol-strategies-to-announce-first-quarter-2025-financial-results-on-march-3-2025-provides-update-on-sol-purchases-and-investor-relations-firm-engagement/"},{"date":1741305600000,"type":"buy","holding_net_change":24000.0,"holding_balance":221418.0,"transaction_value_usd":3442800.0,"source_url":"https://solstrategies.io/sol-strategies-provides-update-on-sol-purchases/"},{"date":1746057600000,"type":"buy","holding_net_change":122524.0,"holding_balance":343942.0,"transaction_value_usd":18100470.52,"source_url":"https://solstrategies.io/sol-strategies-provides-update-on-sol-purchases-2/"},{"date":1748476800000,"type":"buy","holding_net_change":26478.37,"holding_balance":370420.37,"transaction_value_usd":4700000.0,"source_url":"https://solstrategies.io/sol-strategies-provides-update-on-sol-purchases-may-2025/"},{"date":1751414400000,"type":"buy","holding_net_change":54306.63,"holding_balance":424727.0,"transaction_value_usd":0.0,"source_url":"https://solstrategies.io/press-releases/sol-strategies-monthly-update-jun25"},{"date":1754352000000,"type":"buy","holding_net_change":58574.63,"holding_balance":428995.0,"transaction_value_usd":0.0,"source_url":"https://solstrategies.io/press-releases/sol-strategies-monthly-update-one-step-closer-to-nasdaq-dual-listing"},{"date":1756857600000,"type":"buy","holding_net_change":6069.0,"holding_balance":435064.0,"transaction_value_usd":0.0,"source_url":"https://solstrategies.io/press-releases/sol-strategies-august-monthly-business-update"},{"date":1759449600000,"type":"sell","holding_net_change":-31.0,"holding_balance":435033.0,"transaction_value_usd":0.0,"source_url":"https://solstrategies.io/press-releases/sol-strategies-september-monthly-business-update"},{"date":1760400000000,"type":"buy","holding_net_change":88433.0,"holding_balance":523497.0,"transaction_value_usd":17149811.69,"source_url":"https://solstrategies.io/press-releases/sol-strategies-announces-purchase-of-88433-sol-from-life-offering-proceeds"},{"date":1761868800000,"type":"buy","holding_net_change":3016.0,"holding_balance":526513.0,"transaction_value_usd":0.0,"source_url":"https://solstrategies.io/press-releases/sol-strategies-october-monthly-business-update"},{"date":1764460800000,"type":"buy","holding_net_change":124.0,"holding_balance":526637.0,"transaction_value_usd":0.0,"source_url":"https://solstrategies.io/press-releases/sol-strategies-november-monthly-business-update"},{"date":1767139200000,"type":"sell","holding_net_change":-3503.0,"holding_balance":523134.0,"transaction_value_usd":0.0,"source_url":"https://solstrategies.io/press-releases/sol-strategies-december-2025-monthly-business-update"},{"date":1769817600000,"type":"buy","holding_net_change":7117.0,"holding_balance":530251.0,"transaction_value_usd":0.0,"source_url":"https://solstrategies.io/press-releases/sol-strategies-january-2026-monthly-business-update"},{"date":1772236800000,"type":"sell","holding_net_change":-12112.0,"holding_balance":518139.0,"transaction_value_usd":0.0,"source_url":"https://solstrategies.io/press-releases/sol-strategies-february-2026-monthly-business-update"},{"date":1774915200000,"type":"buy","holding_net_change":14901.0,"holding_balance":533040.0,"transaction_value_usd":0.0,"source_url":"https://solstrategies.io/press-releases/sol-strategies-march-2026-monthly-business-update"}],"holding_chart":[[1767139200000,523134.0],[1769817600000,530251.0],[1772236800000,518139.0],[1774915200000,533040.0]]},{"name":"Phoenix Group PLC","symbol":"PHX.AD","entity_id":"phoenix-group-plc","m_nav":null,"total_asset_value_per_share_usd":0.009630329553088936,"amount_per_share":8.399555615806058e-05,"entity_value_usd_percentage":49.217,"website_url":"https://phoenixgroupuae.com/","twitter_screen_name":"phoenixgroupuae","transactions":[{"date":1753920000000,"type":"buy","holding_net_change":630000.0,"holding_balance":630000.0,"transaction_value_usd":0.0,"source_url":"https://phoenixgroupuae.com/news/phoenix-group-announces-q2-2025-results-robust-mining-150m-crypto-treasury-formalized-ai-expansion-stock-price-surged-72-percent-in-quarter"},{"date":1759190400000,"type":"buy","holding_net_change":12000.0,"holding_balance":642000.0,"transaction_value_usd":0.0,"source_url":"https://phoenixgroupuae.com/news/phoenix-group-delivers-strong-q3-results-with-rising-revenue-and-global-expansion"},{"date":1767139200000,"type":"sell","holding_net_change":-133926.0,"holding_balance":508074.0,"transaction_value_usd":0.0,"source_url":"https://phoenixgroupuae.com/news/phoenix-group-reports-q4-and-fy-2025-results-advances-infrastructure-expansion-and-efficiency"}],"holding_chart":[[1767139200000,508074.0]]},{"name":"BitGo Holdings","symbol":"BTGO.US","entity_id":"bitgo-holdings","m_nav":null,"total_asset_value_per_share_usd":1.6641024787256284,"amount_per_share":0.0027084219481071886,"entity_value_usd_percentage":9.184,"website_url":"https://www.bitgo.com/","twitter_screen_name":"BitGo","transactions":[{"date":1774915200000,"type":"buy","holding_net_change":318375.0,"holding_balance":318375.0,"transaction_value_usd":34833000.0,"source_url":"https://www.sec.gov/ix?doc=/Archives/edgar/data/0001740604/000174060426000031/btgo-20260331.htm"}],"holding_chart":[[1774915200000,318375.0]]},{"name":"DeFi Technologies","symbol":"DEFI.NE","entity_id":"defi-technologies","m_nav":1.16,"total_asset_value_per_share_usd":0.32498295635156094,"amount_per_share":0.00015708693860733416,"entity_value_usd_percentage":2.728,"website_url":"https://defi.tech/","twitter_screen_name":"defitechglobal","transactions":[{"date":1721260800000,"type":"buy","holding_net_change":12775.0,"holding_balance":12775.0,"transaction_value_usd":0.0,"source_url":"https://www.prnewswire.com/news-releases/defi-technologies-expands-btc-treasury-holdings-and-diversifies-into-solana-core-and-core-dao-staking-302200118.html"},{"date":1743379200000,"type":"buy","holding_net_change":1600.0,"holding_balance":14375.0,"transaction_value_usd":0.0,"source_url":"https://www.newswire.ca/news-releases/defi-technologies-inc-announces-record-2024-financial-results-adjusted-revenues-of-c-204-4-million-us-144-8-million-adjusted-ebitda-of-116-1-million-us-80-4-million-and-adjusted-net-income-of-c-115-07-million-us-84-million-and-notable-strat-832251399.html"},{"date":1754524800000,"type":"buy","holding_net_change":46625.0,"holding_balance":61000.0,"transaction_value_usd":0.0,"source_url":"https://www.newswire.ca/news-releases/defi-technologies-provides-monthly-corporate-update-valour-reports-us-947-million-c-1-3-billion-in-aum-and-monthly-net-inflows-of-us-14-4-million-c-19-8-million-in-july-2025-among-other-key-developments-889770272.html"}],"holding_chart":[]},{"name":"KIDZ AI Inc (formerly Classover Holdings)","symbol":"KIDZ.US","entity_id":"classover-holdings","m_nav":null,"total_asset_value_per_share_usd":3.9262501348600263,"amount_per_share":0.06963012048192771,"entity_value_usd_percentage":100.0,"website_url":"https://classover.com/en/investor-relations/","twitter_screen_name":null,"transactions":[{"date":1748822400000,"type":"buy","holding_net_change":6472.0,"holding_balance":6472.0,"transaction_value_usd":1050000.0,"source_url":"https://classover.com/en/press-releases/classover-completes-initial-sol-purchase-and-enters-into-new-purchase-agreement-to-sell-up-to-500-million-of-notes-to-accelerate-sol-treasury-strategy/"},{"date":1749686400000,"type":"buy","holding_net_change":6717.0,"holding_balance":13189.0,"transaction_value_usd":0.0,"source_url":"https://classover.com/en/press-releases/classover-closes-initial-11-million-tranche-of-500-million-financing-and-doubles-solana-sol-holdings/"},{"date":1752883200000,"type":"buy","holding_net_change":38878.0,"holding_balance":52067.0,"transaction_value_usd":0.0,"source_url":"https://classover.com/en/press-releases/classover-increases-solana-sol-holdings-by-295-surpasses-50000-sol-tokens-in-treasury-reserve/"},{"date":1753142400000,"type":"buy","holding_net_change":5064.0,"holding_balance":57131.0,"transaction_value_usd":0.0,"source_url":"https://classover.com/en/press-releases/classover-holds-over-11-million-in-solana-accelerates-sol-treasury-strategy/"},{"date":1759449600000,"type":"buy","holding_net_change":662.0,"holding_balance":57793.0,"transaction_value_usd":0.0,"source_url":"https://classover.com/en/press-releases/classover-strengthens-solana-treasury-strategy-becoming-one-of-the-first-nasdaq-listed-companies-to-accept-sol/"}],"holding_chart":[]},{"name":"WIZE Inc (formerly Mobcast Holdings Inc.)","symbol":"3664.T","entity_id":"mobcast-holdings-inc","m_nav":null,"total_asset_value_per_share_usd":0.024180350238419322,"amount_per_share":0.00042882665203814666,"entity_value_usd_percentage":100.0,"website_url":"https://wize-inc.jp","twitter_screen_name":"SOL_Treasury_go","transactions":[{"date":1774224000000,"type":"buy","holding_net_change":21400.0,"holding_balance":21400.0,"transaction_value_usd":3000000.0,"source_url":"https://prtimes.jp/main/html/rd/p/000000248.000037860.html"},{"date":1775779200000,"type":"buy","holding_net_change":3197.0,"holding_balance":24597.0,"transaction_value_usd":881015.66,"source_url":"https://ssl4.eir-parts.net/doc/3664/tdnet/2789285/00.pdf"},{"date":1779840000000,"type":"buy","holding_net_change":7535.86,"holding_balance":32132.86,"transaction_value_usd":666667.0,"source_url":"https://ssl4.eir-parts.net/doc/3664/tdnet/2823197/00.pdf"},{"date":1780876800000,"type":"buy","holding_net_change":4849.9,"holding_balance":36982.76,"transaction_value_usd":312563.0,"source_url":"https://ssl4.eir-parts.net/doc/3664/tdnet/2835943/00.pdf"},{"date":1781049600000,"type":"buy","holding_net_change":4810.0,"holding_balance":41792.76,"transaction_value_usd":311695.0,"source_url":"https://ssl4.eir-parts.net/doc/3664/tdnet/2835943/00.pdf"},{"date":1781481600000,"type":"buy","holding_net_change":9018.91,"holding_balance":50811.67,"transaction_value_usd":624250.0,"source_url":"https://ssl4.eir-parts.net/doc/3664/tdnet/2835943/00.pdf"}],"holding_chart":[[1774224000000,21400.0],[1775779200000,24597.0],[1779840000000,32132.86],[1780876800000,36982.76],[1781049600000,41792.76],[1781481600000,50811.67]]},{"name":"SOLAI Limited (formerly BIT Mining)","symbol":"SLAI.US","entity_id":"bit-mining","m_nav":null,"total_asset_value_per_share_usd":0.005582163051316674,"amount_per_share":9.899692389995987e-05,"entity_value_usd_percentage":100.0,"website_url":"https://solai.com/","twitter_screen_name":"BITMining_BTCM","transactions":[{"date":1754352000000,"type":"buy","holding_net_change":27191.0,"holding_balance":27191.0,"transaction_value_usd":4890000.0,"source_url":"https://www.prnewswire.com/news-releases/bit-mining-advances-solana-strategy-with-27-191-sol-purchase-and-validator-launch-302521805.html"},{"date":1757548800000,"type":"buy","holding_net_change":17221.0,"holding_balance":44412.0,"transaction_value_usd":0.0,"source_url":"https://www.prnewswire.com/news-releases/bit-mining-continues-solana-strategy-with-17-221-sol-purchase-302553787.html"}],"holding_chart":[]},{"name":"Torrent Capital","symbol":"TORR.V","entity_id":"torrent-capital","m_nav":null,"total_asset_value_per_share_usd":0.05927247568561909,"amount_per_share":0.0010511682856392754,"entity_value_usd_percentage":100.0,"website_url":"https://torrentcapital.ca/","twitter_screen_name":"torrentcap","transactions":[{"date":1736121600000,"type":"buy","holding_net_change":2000.0,"holding_balance":2000.0,"transaction_value_usd":426900.0,"source_url":"https://www.newsfilecorp.com/release/236223/Torrent-Capital-Initiates-a-Position-in-Solana-Cryptocurrency"},{"date":1739318400000,"type":"buy","holding_net_change":4955.0,"holding_balance":6955.0,"transaction_value_usd":980743.15,"source_url":"https://www.newsfilecorp.com/release/240638/Torrent-Capital-Increases-its-Solana-Holdings"},{"date":1739923200000,"type":"buy","holding_net_change":10776.0,"holding_balance":17731.0,"transaction_value_usd":1822329.36,"source_url":"https://www.newsfilecorp.com/release/241700/Torrent-Capital-Purchases-Additional-Solana-Tokens"},{"date":1741046400000,"type":"buy","holding_net_change":8651.0,"holding_balance":26382.0,"transaction_value_usd":1232854.01,"source_url":"https://www.newsfilecorp.com/release/243248/Torrent-Capital-Provides-an-Update-on-Its-Solana-Holdings"},{"date":1745884800000,"type":"buy","holding_net_change":13657.0,"holding_balance":40039.0,"transaction_value_usd":2021099.43,"source_url":"https://www.newsfilecorp.com/release/250114/Torrent-Capital-Grows-Its-Solana-Treasury-to-40039-SOL"}],"holding_chart":[]},{"name":"Neptune Digital Assets","symbol":"NDA.V","entity_id":"neptune-digital-assets","m_nav":1.63,"total_asset_value_per_share_usd":0.16447209400291088,"amount_per_share":0.00025968194574368567,"entity_value_usd_percentage":8.903,"website_url":"https://neptunedigitalassets.com/","twitter_screen_name":"neptunedac","transactions":[{"date":1750896000000,"type":"buy","holding_net_change":33312.0,"holding_balance":33312.0,"transaction_value_usd":0.0,"source_url":"https://neptunedigitalassets.com/neptune-provides-bitcoin-treasury-corporate-update/"}],"holding_chart":[]},{"name":"Exodus Movement","symbol":"EXOD.US","entity_id":"exodus-movement","m_nav":null,"total_asset_value_per_share_usd":1.1074633373175342,"amount_per_share":0.0006845364238410596,"entity_value_usd_percentage":3.485,"website_url":"https://www.exodus.com/","twitter_screen_name":"exodus","transactions":[{"date":1753920000000,"type":"buy","holding_net_change":34578.0,"holding_balance":34578.0,"transaction_value_usd":0.0,"source_url":"https://www.globenewswire.com/news-release/2025/08/05/3127219/0/en/Exodus-Movement-Inc-July-2025-Treasury-Update-and-Monthly-Metrics.html"},{"date":1757289600000,"type":"buy","holding_net_change":9160.0,"holding_balance":43738.0,"transaction_value_usd":0.0,"source_url":"https://www.exodus.com/investors/news-events/press-releases/detail/84/exodus-movement-inc-august-2025-treasury-update-and-monthly-metrics"},{"date":1759968000000,"type":"buy","holding_net_change":3764.0,"holding_balance":47502.0,"transaction_value_usd":0.0,"source_url":"https://www.exodus.com/investors/news-events/press-releases/detail/85/exodus-movement-inc-september-2025-treasury-update-and-monthly-metrics"},{"date":1761868800000,"type":"buy","holding_net_change":2065.0,"holding_balance":49567.0,"transaction_value_usd":0.0,"source_url":"https://www.exodus.com/investors/news-events/press-releases/detail/88/exodus-movement-inc-october-2025-treasury-update-and-monthly-metrics"},{"date":1764460800000,"type":"sell","holding_net_change":-18517.0,"holding_balance":31050.0,"transaction_value_usd":0.0,"source_url":"https://www.exodus.com/investors/news-events/press-releases/detail/94/update----exodus-movement-inc-november-2025-treasury-update-and-monthly-metrics"},{"date":1767139200000,"type":"sell","holding_net_change":-18577.0,"holding_balance":12473.0,"transaction_value_usd":0.0,"source_url":"https://www.exodus.com/investors/news-events/press-releases/detail/96/exodus-movement-inc-december-2025-treasury-update-and-monthly-metrics"},{"date":1769817600000,"type":"buy","holding_net_change":1334.0,"holding_balance":13807.0,"transaction_value_usd":0.0,"source_url":"https://www.exodus.com/investors/news-events/press-releases/detail/97/exodus-movement-inc-january-2026-treasury-update-and-monthly-metrics"},{"date":1772236800000,"type":"buy","holding_net_change":1887.0,"holding_balance":15694.0,"transaction_value_usd":0.0,"source_url":"https://www.exodus.com/investors/news-events/press-releases/detail/101/exodus-movement-inc-march-2026-treasury-update-and-monthly-metrics"},{"date":1774915200000,"type":"buy","holding_net_change":1847.0,"holding_balance":17541.0,"transaction_value_usd":0.0,"source_url":"https://www.exodus.com/investors/news-events/press-releases/detail/101/exodus-movement-inc-march-2026-treasury-update-and-monthly-metrics"},{"date":1777507200000,"type":"buy","holding_net_change":1693.0,"holding_balance":19234.0,"transaction_value_usd":0.0,"source_url":"https://www.exodus.com/investors/news-events/press-releases/detail/114/exodus-movement-inc-april-2026-treasury-update-and-monthly-metrics"},{"date":1780185600000,"type":"buy","holding_net_change":1439.0,"holding_balance":20673.0,"transaction_value_usd":0.0,"source_url":"https://www.exodus.com/investors/news-events/press-releases/detail/118/exodus-movement-inc-may-2026-treasury-update-and-monthly-metrics"}],"holding_chart":[[1767139200000,12473.0],[1769817600000,13807.0],[1772236800000,15694.0],[1774915200000,17541.0],[1777507200000,19234.0],[1780185600000,20673.0]]},{"name":"DigitalX","symbol":"DCC.AX","entity_id":"digitalx","m_nav":null,"total_asset_value_per_share_usd":0.010406610929389364,"amount_per_share":1.4923529970551914e-05,"entity_value_usd_percentage":8.086,"website_url":"https://www.digitalx.com/","twitter_screen_name":"DigitalXLtd","transactions":[{"date":1760054400000,"type":"buy","holding_net_change":20227.8,"holding_balance":20227.8,"transaction_value_usd":0.0,"source_url":"https://clients3.weblink.com.au/pdf/DCC/03006159.pdf"},{"date":1762473600000,"type":"buy","holding_net_change":99.4,"holding_balance":20327.2,"transaction_value_usd":0.0,"source_url":"https://clients3.weblink.com.au/pdf/DCC/03020298.pdf"},{"date":1765929600000,"type":"buy","holding_net_change":95.8,"holding_balance":20423.0,"transaction_value_usd":0.0,"source_url":"https://clients3.weblink.com.au/pdf/DCC/03038379.pdf"}],"holding_chart":[[1765929600000,20423.0]]},{"name":"Linekong Interactive Group Co., Ltd","symbol":"8267.HK","entity_id":"linekong-interactive-group-co-ltd","m_nav":null,"total_asset_value_per_share_usd":0.008291887364536066,"amount_per_share":4.927061625483775e-05,"entity_value_usd_percentage":33.505,"website_url":"https://new.linekong.com","twitter_screen_name":null,"transactions":[{"date":1757376000000,"type":"buy","holding_net_change":18205.0,"holding_balance":18205.0,"transaction_value_usd":3003825.0,"source_url":"https://www.hkexnews.hk/listedco/listconews/gem/2025/0909/2025090901188_c.pdf"}],"holding_chart":[]},{"name":"The Brooker Group","symbol":"BTC.BK","entity_id":"the-brooker-group","m_nav":2.38,"total_asset_value_per_share_usd":0.0027080907100835877,"amount_per_share":1.3615632887132645e-06,"entity_value_usd_percentage":2.835,"website_url":"https://www.brookergroup.com/","twitter_screen_name":null,"transactions":[{"date":1751241600000,"type":"buy","holding_net_change":14706.0,"holding_balance":14706.0,"transaction_value_usd":0.0,"source_url":"https://weblink.set.or.th/dat/news/202508/0634NWS140820251854142290E.pdf"}],"holding_chart":[]},{"name":"DevvStream","symbol":"DEVS","entity_id":"devvstream","m_nav":null,"total_asset_value_per_share_usd":0.03573331703216762,"amount_per_share":0.0002536632503660322,"entity_value_usd_percentage":40.028,"website_url":"https://www.devvstream.com/","twitter_screen_name":"DevvStreamCorp","transactions":[{"date":1759795200000,"type":"buy","holding_net_change":12127.64,"holding_balance":12127.64,"transaction_value_usd":0.0,"source_url":"https://www.devvstream.com/news/news-releases/devvstream-reports-btc-and-sol-reserves-as-cryptotreasury-program-accelerates"}],"holding_chart":[]},{"name":"Lion Group Holding","symbol":"LGHL.US","entity_id":"lion-group-holding","m_nav":67.11,"total_asset_value_per_share_usd":0.010648515893445048,"amount_per_share":7.214872506134642e-06,"entity_value_usd_percentage":3.821,"website_url":"https://ir.liongrouphl.com/","twitter_screen_name":null,"transactions":[{"date":1751241600000,"type":"buy","holding_net_change":6629.0,"holding_balance":6629.0,"transaction_value_usd":0.0,"source_url":"https://www.prnewswire.com/news-releases/lghl-reaches-5-million-in-hype-sol-and-sui-purchases-for-treasury-reserve-302494089.html"},{"date":1758499200000,"type":"buy","holding_net_change":78.0,"holding_balance":6707.0,"transaction_value_usd":0.0,"source_url":"https://www.prnewswire.com/news-releases/lion-group-holding-limited-announces-strategic-exchange-of-sui-sui-assets-to-hype-hyperliquid-through-bitgo-302553386.html"},{"date":1765411200000,"type":"buy","holding_net_change":4113.0,"holding_balance":10820.0,"transaction_value_usd":0.0,"source_url":"https://www.sec.gov/Archives/edgar/data/1806524/000121390025120390/ea026911201ex99-1_lion.htm"}],"holding_chart":[]},{"name":"Pioneer AI Foundry Inc","symbol":"JPEG.NE","entity_id":"pioneer-ai-foundry-inc","m_nav":null,"total_asset_value_per_share_usd":0.003260975169453142,"amount_per_share":1.4073399382124217e-05,"entity_value_usd_percentage":24.322,"website_url":"https://www.p10neer.ai/","twitter_screen_name":null,"transactions":[{"date":1761696000000,"type":"buy","holding_net_change":1987.0,"holding_balance":1987.0,"transaction_value_usd":0.0,"source_url":"https://www.newsfilecorp.com/release/272487/Pioneer-AI-Foundry-Completes-Kora-AI-Integration-with-Shareable.fun-and-Provides-BTC-Treasury-Business-Update"},{"date":1766448000000,"type":"sell","holding_net_change":-665.93,"holding_balance":1321.0700000000002,"transaction_value_usd":0.0,"source_url":"https://www.newsfilecorp.com/release/278881/Pioneer-AI-Foundry-Completes-Internal-Testing-for-MCP-Cloud-Environment-and-Provides-Digital-Asset-Treasury-and-Venture-Update"}],"holding_chart":[[1766448000000,1321.0700000000002]]}],"dex_liquidity":{"pools":[{"name":"SOL / USDC","address":"Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE","reserve_in_usd":13879195.9799,"h24_volume_usd":55074872.2207766},{"name":"SOL / USDC","address":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","reserve_in_usd":9271945.1873,"h24_volume_usd":2287472.24078789},{"name":"SOL / USDC","address":"3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv","reserve_in_usd":4500992.9379,"h24_volume_usd":11852218.1794299},{"name":"USDC / SOL","address":"Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v","reserve_in_usd":3897374.4374,"h24_volume_usd":1333186.91759521},{"name":"jellyjelly / SOL","address":"3bC2e2RxcfvF9oP22LvbaNsVwoS2T98q6ErCRoayQYdq","reserve_in_usd":3599532.982,"h24_volume_usd":1429337.62941809},{"name":"WETH / SOL","address":"HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF","reserve_in_usd":3422617.1556,"h24_volume_usd":5218744.58106892},{"name":"USDG / SOL","address":"5KqohoeGjTjyHAFJJywK4J7fkFuK82PfMyuseGgLKZu2","reserve_in_usd":3004978.7609,"h24_volume_usd":1817776.19184845},{"name":"UOF / SOL","address":"A8VhhAW1csun1CSdoeRYH8giZu8ZU8h4Swdj9cbjVGuP","reserve_in_usd":2444106.9622,"h24_volume_usd":1241240.30235824},{"name":"SOL / USDC","address":"5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6","reserve_in_usd":2361529.737,"h24_volume_usd":10555643.431042},{"name":"SOL / USDC","address":"BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y","reserve_in_usd":2114298.5646,"h24_volume_usd":2224710.63898988},{"name":"HYPE / SOL","address":"31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy","reserve_in_usd":1878574.9093,"h24_volume_usd":1553806.60058283},{"name":"UOF / SOL","address":"CFbnEbxiy5VB2d9cBz5dGKGAbuS9uP9NwoNvdrYHpYpz","reserve_in_usd":1833274.6755,"h24_volume_usd":930960.288656528},{"name":"PUMP / SOL","address":"BofA2ViUSudPBTUms2KRuG6AHNeMawjNfwqTJDgx5BKW","reserve_in_usd":1831928.8919,"h24_volume_usd":1834065.9116998},{"name":"HYPE / SOL","address":"81GpCm4d13y8TozYtThabuSCLQN2o3bbrvDogXFPn8sA","reserve_in_usd":1717771.6972,"h24_volume_usd":1511280.75474107},{"name":"MPLX / SOL","address":"BxRhW4q1wTRwJkJ1C4NR4yJCRL2uusoju4g1bVenspZK","reserve_in_usd":1628043.0872,"h24_volume_usd":948375.06820016}],"total_reserve_usd_top15":57386165.965900004,"total_h24_volume_usd_top15":99813690.95719557,"pool_count_scanned":34},"sources":[{"endpoint":"GET /companies/public_treasury/solana","note":"core treasury dataset","fetched_at":"2026-12-11T14:38:54.339411+00:00"},{"endpoint":"GET /entities/list","note":"entity id lookup","fetched_at":"2026-12-11T14:38:55.465880+00:00"},{"endpoint":"GET /simple/price","note":"","fetched_at":"2026-12-11T14:38:56.444136+00:00"},{"endpoint":"GET /coins/solana/market_chart","note":"daily SOL price for buy-date context","fetched_at":"2026-12-11T14:38:57.669816+00:00"},{"endpoint":"GET /public_treasury/forward-industries","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:38:58.612624+00:00"},{"endpoint":"GET /public_treasury/forward-industries/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:38:59.533327+00:00"},{"endpoint":"GET /public_treasury/forward-industries/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:00.535466+00:00"},{"endpoint":"GET /public_treasury/defi-dev","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:01.765841+00:00"},{"endpoint":"GET /public_treasury/defi-dev/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:02.544608+00:00"},{"endpoint":"GET /public_treasury/defi-dev/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:03.458486+00:00"},{"endpoint":"GET /public_treasury/upexi","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:04.352535+00:00"},{"endpoint":"GET /public_treasury/upexi/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:05.143849+00:00"},{"endpoint":"GET /public_treasury/upexi/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:06.010066+00:00"},{"endpoint":"GET /public_treasury/solana-company","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:07.076043+00:00"},{"endpoint":"GET /public_treasury/solana-company/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:08.089090+00:00"},{"endpoint":"GET /public_treasury/solana-company/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:08.942246+00:00"},{"endpoint":"GET /public_treasury/galaxy-digital-holdings-ltd","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:09.948502+00:00"},{"endpoint":"GET /public_treasury/galaxy-digital-holdings-ltd/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:10.842277+00:00"},{"endpoint":"GET /public_treasury/galaxy-digital-holdings-ltd/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:11.866096+00:00"},{"endpoint":"GET /public_treasury/yueda-digital-holding","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:13.048025+00:00"},{"endpoint":"GET /public_treasury/yueda-digital-holding/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:13.739321+00:00"},{"endpoint":"GET /public_treasury/yueda-digital-holding/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:14.549506+00:00"},{"endpoint":"GET /public_treasury/sol-strategies","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:15.440984+00:00"},{"endpoint":"GET /public_treasury/sol-strategies/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:16.365590+00:00"},{"endpoint":"GET /public_treasury/sol-strategies/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:17.190736+00:00"},{"endpoint":"GET /public_treasury/phoenix-group-plc","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:18.271217+00:00"},{"endpoint":"GET /public_treasury/phoenix-group-plc/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:19.269618+00:00"},{"endpoint":"GET /public_treasury/phoenix-group-plc/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:20.005088+00:00"},{"endpoint":"GET /public_treasury/bitgo-holdings","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:20.948543+00:00"},{"endpoint":"GET /public_treasury/bitgo-holdings/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:21.795640+00:00"},{"endpoint":"GET /public_treasury/bitgo-holdings/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:22.750480+00:00"},{"endpoint":"GET /public_treasury/defi-technologies","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:23.753229+00:00"},{"endpoint":"GET /public_treasury/defi-technologies/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:24.470981+00:00"},{"endpoint":"GET /public_treasury/defi-technologies/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:25.638854+00:00"},{"endpoint":"GET /public_treasury/classover-holdings","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:26.799885+00:00"},{"endpoint":"GET /public_treasury/classover-holdings/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:27.808636+00:00"},{"endpoint":"GET /public_treasury/classover-holdings/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:28.816019+00:00"},{"endpoint":"GET /public_treasury/mobcast-holdings-inc","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:29.832396+00:00"},{"endpoint":"GET /public_treasury/mobcast-holdings-inc/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:30.841522+00:00"},{"endpoint":"GET /public_treasury/mobcast-holdings-inc/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:31.657165+00:00"},{"endpoint":"GET /public_treasury/bit-mining","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:32.655238+00:00"},{"endpoint":"GET /public_treasury/bit-mining/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:33.455281+00:00"},{"endpoint":"GET /public_treasury/bit-mining/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:34.348086+00:00"},{"endpoint":"GET /public_treasury/torrent-capital","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:35.296029+00:00"},{"endpoint":"GET /public_treasury/torrent-capital/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:36.258094+00:00"},{"endpoint":"GET /public_treasury/torrent-capital/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:37.111585+00:00"},{"endpoint":"GET /public_treasury/neptune-digital-assets","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:38.302937+00:00"},{"endpoint":"GET /public_treasury/neptune-digital-assets/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:39.128704+00:00"},{"endpoint":"GET /public_treasury/neptune-digital-assets/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:40.078986+00:00"},{"endpoint":"GET /public_treasury/exodus-movement","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:41.144176+00:00"},{"endpoint":"GET /public_treasury/exodus-movement/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:42.133418+00:00"},{"endpoint":"GET /public_treasury/exodus-movement/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:43.107947+00:00"},{"endpoint":"GET /public_treasury/digitalx","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:44.160359+00:00"},{"endpoint":"GET /public_treasury/digitalx/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:44.869008+00:00"},{"endpoint":"GET /public_treasury/digitalx/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:45.627853+00:00"},{"endpoint":"GET /public_treasury/linekong-interactive-group-co-ltd","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:46.544610+00:00"},{"endpoint":"GET /public_treasury/linekong-interactive-group-co-ltd/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:47.347521+00:00"},{"endpoint":"GET /public_treasury/linekong-interactive-group-co-ltd/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:48.330051+00:00"},{"endpoint":"GET /public_treasury/the-brooker-group","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:49.311673+00:00"},{"endpoint":"GET /public_treasury/the-brooker-group/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:50.170178+00:00"},{"endpoint":"GET /public_treasury/the-brooker-group/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:50.995554+00:00"},{"endpoint":"GET /public_treasury/devvstream","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:52.068240+00:00"},{"endpoint":"GET /public_treasury/devvstream/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:52.942003+00:00"},{"endpoint":"GET /public_treasury/devvstream/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:53.785334+00:00"},{"endpoint":"GET /public_treasury/lion-group-holding","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:54.891882+00:00"},{"endpoint":"GET /public_treasury/lion-group-holding/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:55.672365+00:00"},{"endpoint":"GET /public_treasury/lion-group-holding/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:56.397965+00:00"},{"endpoint":"GET /public_treasury/pioneer-ai-foundry-inc","note":"mNAV, per-share, holdings detail","fetched_at":"2026-12-11T14:39:57.366921+00:00"},{"endpoint":"GET /public_treasury/pioneer-ai-foundry-inc/transaction_history","note":"purchase timeline","fetched_at":"2026-12-11T14:39:58.234614+00:00"},{"endpoint":"GET /public_treasury/pioneer-ai-foundry-inc/solana/holding_chart","note":"holding history","fetched_at":"2026-12-11T14:39:58.994338+00:00"},{"endpoint":"GET /onchain/pools/megafilter","note":"SOL DEX liquidity","fetched_at":"2026-12-11T14:40:00.431042+00:00"},{"endpoint":"GET /onchain/pools/megafilter","note":"SOL DEX liquidity","fetched_at":"2026-12-11T14:40:01.738095+00:00"},{"endpoint":"GET /onchain/pools/megafilter","note":"SOL DEX liquidity","fetched_at":"2026-12-11T14:40:02.972436+00:00"},{"endpoint":"GET /onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/top_holders","note":"wSOL holder concentration","fetched_at":"2026-12-11T14:40:03.996921+00:00"},{"endpoint":"GET /onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/holders_chart","note":"wSOL holder count history","fetched_at":"2026-12-11T14:40:04.844168+00:00"},{"endpoint":"GET /news","note":"Solana news context","fetched_at":"2026-12-11T14:40:05.636369+00:00"},{"endpoint":"GET /news","note":"Solana news context","fetched_at":"2026-12-11T14:40:06.565806+00:00"},{"endpoint":"GET /news","note":"Solana news context","fetched_at":"2026-12-11T14:40:07.543441+00:00"},{"endpoint":"GET /news","note":"Solana news context","fetched_at":"2026-12-11T14:40:08.597351+00:00"},{"endpoint":"GET /news","note":"Solana news context","fetched_at":"2026-12-11T14:40:09.763753+00:00"},{"endpoint":"GET /news","note":"Solana news context","fetched_at":"2026-12-11T14:40:10.795539+00:00"},{"endpoint":"GET /news","note":"Solana news context","fetched_at":"2026-12-11T14:40:11.786841+00:00"},{"endpoint":"GET /news","note":"Solana news context","fetched_at":"2026-12-11T14:40:12.692803+00:00"},{"endpoint":"GET /news","note":"Solana news context","fetched_at":"2026-12-11T14:40:13.781686+00:00"},{"endpoint":"GET /insights","note":"Solana insights context","fetched_at":"2026-12-11T14:40:14.729179+00:00"},{"endpoint":"GET /insights","note":"Solana insights context","fetched_at":"2026-12-11T14:40:15.630266+00:00"},{"endpoint":"GET /insights","note":"Solana insights context","fetched_at":"2026-12-11T14:40:16.709648+00:00"}]}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt$=v=>v==null||!isFinite(v)?'—':'$'+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:0});
+const fmtM=v=>{if(v==null||!isFinite(v))return'—';const a=Math.abs(v);return (v<0?'-':'')+'$'+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(1)+'M':a>=1e3?(a/1e3).toFixed(1)+'K':a.toFixed(0))};
+const fmtN=(v,d=2)=>v==null||!isFinite(v)?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const fmtSol=v=>v>=1e6?(v/1e6).toFixed(2)+'M SOL':Math.round(v).toLocaleString()+' SOL';
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+
+/* ---- state ---- */
+const S={price:DATA.price.usd, change24h:DATA.price.usd_24h_change, live:false,
+  treasury:DATA.treasury, analyst:DATA.analyst, walletSol:null, mnavSel:null, mnavFilter:'all'};
+const dex=()=>S.analyst.dex_liquidity;
+const companies=()=>S.treasury.companies.filter(c=>c.total_holdings>0);
+const disclosed=()=>companies().filter(c=>c.total_entry_value_usd>0&&c.total_holdings>0)
+  .map(c=>({...c,entry:c.total_entry_value_usd/c.total_holdings})).sort((a,b)=>a.entry-b.entry);
+const mnavRows=()=>S.analyst.companies.filter(c=>c.m_nav!=null);
+const coverage=()=> (S.treasury.total_holdings*S.price)/dex().total_reserve_usd_top15;
+const top3Share=()=>companies().slice(0,3).reduce((a,c)=>a+c.total_holdings,0)/S.treasury.total_holdings;
+function overhangScore(){
+  const cov=Math.min(coverage()/20,1)*40;
+  const conc=top3Share()*30;
+  const d=disclosed();const cost=d.reduce((a,c)=>a+c.total_entry_value_usd,0);
+  const val=d.reduce((a,c)=>a+c.total_holdings*S.price,0);
+  const under=cost?Math.max(0,Math.min(1,(cost-val)/cost))*30:0;
+  return {total:Math.round(cov+conc+under),parts:[
+    {label:'Exit coverage ('+coverage().toFixed(1)+'× vs top-15 DEX reserves)',pts:cov,max:40},
+    {label:'Top-3 concentration ('+(top3Share()*100).toFixed(0)+'% of treasury SOL)',pts:conc,max:30},
+    {label:'Disclosed holders underwater ('+(cost?((cost-val)/cost*100).toFixed(0):0)+'% below cost)',pts:under,max:30}]};
+}
+
+/* ---- tabs ---- */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;
+  $$('#tabs button').forEach(x=>x.classList.toggle('active',x===b));
+  $$('section.tab').forEach(x=>x.classList.toggle('active',x.id==='tab-'+b.dataset.tab));});
+
+/* ---- render: header + overhang ---- */
+function renderHeader(){
+  const d=disclosed(),cost=d.reduce((a,c)=>a+c.total_entry_value_usd,0),val=d.reduce((a,c)=>a+c.total_holdings*S.price,0);
+  $('#ticker').innerHTML=[
+    ['SOL price','$'+fmtN(S.price)+(S.change24h!=null?' ('+(S.change24h>=0?'+':'')+fmtN(S.change24h,1)+'% 24h)':'')],
+    ['Treasury SOL',fmtSol(S.treasury.total_holdings)],
+    ['Treasury value',fmtM(S.treasury.total_holdings*S.price)],
+    ['Exit coverage',coverage().toFixed(1)+'×'],
+    ['Disclosed P/L',(val/cost-1>=0?'+':'')+((val/cost-1)*100).toFixed(0)+'% (8 of 22)'],
+  ].map(([l,v])=>`<div class="tick"><span class="lbl">${l}</span><b>${v}</b></div>`).join('');
+  const b=$('#dataBadge');
+  if(S.live){b.className='badge live';$('#dataBadgeText').textContent='Live · CoinGecko public endpoints · '+new Date().toLocaleTimeString();}
+  else{b.className='badge snap';$('#dataBadgeText').textContent='Snapshot · Analyst data captured '+DATA.analyst.captured_at.replace('T',' ').slice(0,16)+' UTC · live refresh unavailable';}
+}
+function renderOverhang(){
+  const d=disclosed(),cost=d.reduce((a,c)=>a+c.total_entry_value_usd,0),val=d.reduce((a,c)=>a+c.total_holdings*S.price,0);
+  const wEntry=cost/d.reduce((a,c)=>a+c.total_holdings,0);
+  $('#headline').innerHTML=`The exit is ${coverage().toFixed(1)}× smaller than the overhang.`;
+  $('#headlineSub').textContent=`${companies().length} public companies hold ${fmtSol(S.treasury.total_holdings)} (${S.treasury.market_cap_dominance}% of supply, ${fmtM(S.treasury.total_holdings*S.price)}). The 8 that disclose cost paid a weighted $${fmtN(wEntry,0)}/SOL and sit ${((1-val/cost)*100).toFixed(0)}% underwater. Top-15 SOL DEX pools hold ${fmtM(dex().total_reserve_usd_top15)} of reserves. Every rally runs into their break-even bands — size accordingly.`;
+  const kpis=[
+    ['Exit coverage',coverage().toFixed(1)+'×','Treasury value ÷ top-15 SOL pool reserves ('+fmtM(dex().total_reserve_usd_top15)+'). On-chain only; CEX depth excluded.','red'],
+    ['Share of supply',S.treasury.market_cap_dominance+'%',fmtSol(S.treasury.total_holdings)+' across 22 companies.',''],
+    ['Top-3 concentration',(top3Share()*100).toFixed(0)+'%','Forward + DeFi Development + Upexi. One seller moves the tape.','amber'],
+    ['Disclosed underwater',((1-val/cost)*100).toFixed(0)+'%','8 of 22 disclose entry value; all 8 below cost. 14 undisclosed are excluded, not estimated.','red']];
+  $('#kpis').innerHTML=kpis.map(([l,n,note,c])=>`<div class="card kpi"><div class="lbl">${l}</div><div class="num ${c}">${n}</div><div class="note">${note}</div></div>`).join('');
+  const sc=overhangScore();
+  $('#scoreNum').textContent=sc.total;
+  $('#scoreNum').className='score '+(sc.total>=70?'red':sc.total>=45?'amber':'green');
+  $('#scoreBar').style.width=sc.total+'%';
+  $('#scoreBar').style.background=sc.total>=70?'var(--red)':sc.total>=45?'var(--amber)':'var(--green)';
+  $('#scoreVerdict').textContent=sc.total>=70?'Severe overhang — rallies meet trapped supply; keep size small and stops honest.':sc.total>=45?'Material overhang — trade the bands, not the hope.':'Overhang is manageable at current prices.';
+  $('#scoreParts').innerHTML=sc.parts.map(p=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${p.label}</span><b style="font-family:var(--mono)">${p.pts.toFixed(0)}/${p.max}</b></div><div class="bar"><i style="width:${p.pts/p.max*100}%"></i></div></div>`).join('');
+  renderExitMath();renderConc();
+}
+function renderExitMath(){
+  const pct=+$('#sellPct').value;$('#sellPctVal').textContent=pct+'%';
+  const soldSol=S.treasury.total_holdings*pct/100, soldUsd=soldSol*S.price;
+  const res=dex().total_reserve_usd_top15, vol=dex().total_h24_volume_usd_top15;
+  $('#exitMath').innerHTML=`<div class="bigval">${fmtM(soldUsd)}</div>
+    <p class="small muted" style="margin:4px 0">Selling ${pct}% of treasury SOL (${fmtSol(soldSol)}) equals <b>${(soldUsd/res).toFixed(1)}×</b> all top-15 pool reserves and <b>${(soldUsd/vol).toFixed(1)} days</b> of their 24h volume (${fmtM(vol)}). Reserves are two-sided; realisable exit is thinner. CEX liquidity not counted.</p>`;
+}
+function renderConc(){
+  const top=companies().slice(0,6),max=top[0].total_holdings;
+  $('#concBars').innerHTML=top.map(c=>`<div class="band"><div class="row"><span><b>${c.name}</b> <span class="muted">${c.symbol} · ${c.country}</span></span><span style="font-family:var(--mono)">${fmtSol(c.total_holdings)} · ${(c.total_holdings/S.treasury.total_holdings*100).toFixed(1)}%</span></div><div class="track"><div class="fill" style="width:${c.total_holdings/max*100}%"></div></div></div>`).join('');
+  $('#concNote').textContent='Remaining '+(companies().length-6)+' companies hold '+fmtSol(S.treasury.total_holdings-top.reduce((a,c)=>a+c.total_holdings,0))+' combined. Source: CoinGecko /companies/public_treasury/solana.';
+}
+$('#sellPct').addEventListener('input',renderExitMath);
+
+/* ---- bands ---- */
+function renderBands(){
+  const sim=+$('#simPrice').value;$('#simPriceVal').textContent='$'+sim;
+  const d=disclosed(),maxP=400;
+  $('#bandChart').innerHTML=d.map(c=>{
+    const unlocked=sim>=c.entry;
+    return `<div class="band"><div class="row"><span><b>${c.name}</b> <span class="muted">${c.symbol}</span> ${unlocked?'<span class="pill green">at/above break-even</span>':'<span class="pill red">'+((c.entry/S.price-1)*100).toFixed(0)+'% to break-even</span>'}</span>
+    <span style="font-family:var(--mono)">break-even $${fmtN(c.entry,0)} · ${fmtSol(c.total_holdings)}</span></div>
+    <div class="track"><div class="fill" style="width:${Math.min(c.entry/maxP*100,100)}%;${unlocked?'background:var(--green)':''}"></div>
+    <div class="mark" style="left:${S.price/maxP*100}%"></div><div class="sim" style="left:${sim/maxP*100}%"></div></div></div>`}).join('');
+  $('#bandTable').innerHTML='<tr><th>Company</th><th class="num">Break-even</th><th class="num">vs spot</th><th class="num">Holdings</th><th class="num">Entry value</th><th class="num">Value at sim price</th><th>Status at sim</th></tr>'+
+    d.map(c=>`<tr><td><b>${c.name}</b><br><span class="muted small">${c.symbol}</span></td><td class="num">$${fmtN(c.entry)}</td><td class="num">${((c.entry/S.price-1)*100).toFixed(0)}%</td><td class="num">${fmtSol(c.total_holdings)}</td><td class="num">${fmtM(c.total_entry_value_usd)}</td><td class="num">${fmtM(c.total_holdings*sim)}</td><td>${sim>=c.entry?'<span class="pill green">unlocked</span>':'<span class="pill grey">trapped</span>'}</td></tr>`).join('');
+  renderUnlockMath();
+}
+function renderUnlockMath(){
+  const sim=+$('#simPrice').value,pct=+$('#unlockSell').value;$('#unlockSellVal').textContent=pct+'%';
+  const un=disclosed().filter(c=>sim>=c.entry);
+  const sol=un.reduce((a,c)=>a+c.total_holdings,0),usd=sol*sim*pct/100;
+  $('#unlockMath').innerHTML=`<div class="bigval">${un.length} of 8 unlocked</div>
+   <p class="small muted" style="margin:4px 0">At $${sim}, ${fmtSol(sol)} (${(sol/S.treasury.total_holdings*100).toFixed(1)}% of all treasury SOL) sits at/above break-even. If they sold ${pct}% of it: <b>${fmtM(usd)}</b> = ${(usd/dex().total_reserve_usd_top15).toFixed(2)}× top-15 pool reserves.</p>`;
+}
+$('#simPrice').addEventListener('input',renderBands);
+$('#unlockSell').addEventListener('input',renderUnlockMath);
+
+/* ---- mNAV ---- */
+const NON_SOL=new Set(['galaxy-digital-holdings-ltd','lion-group-holding']);
+function renderMnav(){
+  let rows=mnavRows().slice().sort((a,b)=>a.m_nav-b.m_nav);
+  if(S.mnavFilter==='discount')rows=rows.filter(c=>c.m_nav<1);
+  if(S.mnavFilter==='pure')rows=rows.filter(c=>c.entity_value_usd_percentage>=99.9);
+  $('#mnavTable').innerHTML='<tr><th>Company</th><th class="num">mNAV</th><th class="num">Discount / premium</th><th class="num">SOL / share</th><th class="num">Treasury value / share</th><th class="num">Implied share price*</th><th>Treasury purity</th></tr>'+
+    (rows.length?rows.map(c=>`<tr class="clickable ${S.mnavSel===c.entity_id?'sel':''}" data-eid="${c.entity_id}"><td><b>${c.name}</b><br><span class="muted small">${c.symbol}${NON_SOL.has(c.entity_id)?' · not SOL-driven':''}</span></td>
+    <td class="num"><b>${c.m_nav.toFixed(2)}×</b></td>
+    <td class="num">${c.m_nav<1?'<span class="pill green">'+((1-c.m_nav)*100).toFixed(0)+'% discount</span>':'<span class="pill amber">'+((c.m_nav-1)*100).toFixed(0)+'% premium</span>'}</td>
+    <td class="num">${(c.amount_per_share<0.001?c.amount_per_share.toExponential(1):fmtN(c.amount_per_share,4))}</td><td class="num">$${fmtN(c.total_asset_value_per_share_usd)}</td>
+    <td class="num">$${fmtN(c.m_nav*c.total_asset_value_per_share_usd)}</td>
+    <td>${c.entity_value_usd_percentage>=99.9?'<span class="pill grey">pure-play</span>':fmtN(c.entity_value_usd_percentage,1)+'% of entity value'}</td></tr>`).join('')
+    :'<tr><td colspan="7" class="muted">No companies match this filter.</td></tr>');
+  $$('#mnavTable tr[data-eid]').forEach(tr=>tr.addEventListener('click',()=>{S.mnavSel=tr.dataset.eid;renderMnav();renderCalc();}));
+  renderCalc();
+}
+$('#mnavFilters').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;
+  S.mnavFilter=b.dataset.f;$$('#mnavFilters button').forEach(x=>x.classList.toggle('active',x===b));renderMnav();});
+function renderCalc(){
+  const c=mnavRows().find(x=>x.entity_id===S.mnavSel)||mnavRows().slice().sort((a,b)=>a.m_nav-b.m_nav)[0];
+  if(!c)return;S.mnavSel=c.entity_id;
+  $('#calcTitle').textContent='Discount calculator — '+c.name+' ('+c.symbol+')';
+  const cap=+$('#calcCapital').value||0,target=+$('#calcTarget').value||1;
+  const implied=c.m_nav*c.total_asset_value_per_share_usd;
+  const shares=implied>0?cap/implied:0, solExposure=shares*c.amount_per_share;
+  const effPrice=solExposure>0?cap/solExposure:0;
+  const rerated=cap*(target/c.m_nav);
+  $('#calcOut').innerHTML=`<table>
+    <tr><td>Implied share price*</td><td class="num">$${fmtN(implied)}</td></tr>
+    <tr><td>Shares bought</td><td class="num">${fmtN(shares,1)}</td></tr>
+    <tr><td>SOL exposure via treasury</td><td class="num">${fmtN(solExposure,2)} SOL</td></tr>
+    <tr><td>Effective price per SOL</td><td class="num">$${fmtN(effPrice)} <span class="muted">vs spot $${fmtN(S.price)}</span></td></tr>
+    <tr><td>Value if mNAV re-rates to ${target.toFixed(2)}×</td><td class="num">${fmtM(rerated)} <span class="${rerated>=cap?'green':'red'}">(${cap?((rerated/cap-1)*100).toFixed(0):0}%)</span></td></tr></table>
+    <p class="small muted">*Derived: mNAV × treasury asset value per share. Ignores debt, fees, taxes, liquidity and equity-market risk. Not investment advice.</p>`;
+}
+$('#calcCapital').addEventListener('input',renderCalc);
+$('#calcTarget').addEventListener('input',renderCalc);
+
+/* ---- sizing ---- */
+const PRESETS={conservative:{risk:0.5,stop:35,conv:4},base:{risk:1,stop:25,conv:5},aggressive:{risk:2.5,stop:18,conv:8}};
+$('#sizePresets').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;
+  const p=PRESETS[b.dataset.p];$('#szRisk').value=p.risk;$('#szStop').value=p.stop;$('#szConv').value=p.conv;
+  $$('#sizePresets button').forEach(x=>x.classList.toggle('active',x===b));renderSizing();});
+function sizingCalc(){
+  const port=+$('#szPortfolio').value||0,risk=+$('#szRisk').value,stop=+$('#szStop').value,conv=+$('#szConv').value;
+  const score=overhangScore().total;
+  const haircut=1-score/200;               // score 0→1.0, 100→0.5
+  const convMult=0.5+conv/10;              // conviction 0→0.5, 10→1.5
+  const riskUsd=port*risk/100;
+  const raw=stop>0?riskUsd/(stop/100):0;
+  const capped=Math.min(raw,port*0.5);
+  const size=capped*haircut*convMult;
+  return {port,risk,stop,conv,score,haircut,convMult,riskUsd,size,sol:S.price?size/S.price:0};
+}
+function renderSizing(){
+  const z=sizingCalc();
+  $('#szRiskVal').textContent=z.risk.toFixed(1)+'%';$('#szStopVal').textContent=z.stop+'%';$('#szConvVal').textContent=z.conv;
+  const cur=S.walletSol!=null?`<tr><td>Your current SOL</td><td class="num">${fmtN(S.walletSol,3)} SOL (${fmtM(S.walletSol*S.price)})</td></tr>
+    <tr><td>Gap to suggested size</td><td class="num">${z.sol>=S.walletSol?'+':''}${fmtN(z.sol-S.walletSol,2)} SOL</td></tr>`:'';
+  $('#sizeOut').innerHTML=`<div class="bigval">${fmtM(z.size)} <span class="muted" style="font-size:15px">≈ ${fmtN(z.sol,2)} SOL · ${z.port?(z.size/z.port*100).toFixed(1):0}% of portfolio</span></div>
+   <table style="margin-top:8px">
+    <tr><td>Risk budget</td><td class="num">${fmtM(z.riskUsd)} (${z.risk.toFixed(1)}%)</td></tr>
+    <tr><td>Loss if stop hit (−${z.stop}%)</td><td class="num red">−${fmtM(z.size*z.stop/100)}</td></tr>
+    <tr><td>Overhang haircut (score ${z.score})</td><td class="num">×${z.haircut.toFixed(2)}</td></tr>
+    <tr><td>Conviction multiplier</td><td class="num">×${z.convMult.toFixed(2)}</td></tr>${cur}</table>`;
+  const moves=[-50,-30,-15,0,25,50,100,197];
+  $('#scenarioTable').innerHTML='<tr><th>SOL move</th><th class="num">Price</th><th class="num">Position value</th><th class="num">P/L</th><th>Overhang read</th></tr>'+
+    moves.map(m=>{const p=S.price*(1+m/100),v=z.size*(1+m/100);
+      const un=disclosed().filter(c=>p>=c.entry).length;
+      return `<tr><td>${m>0?'+':''}${m}%</td><td class="num">$${fmtN(p)}</td><td class="num">${fmtM(v)}</td><td class="num ${m>=0?'green':'red'}">${m>=0?'+':''}${fmtM(v-z.size)}</td><td class="small muted">${un} of 8 disclosed holders at/above break-even</td></tr>`}).join('');
+  $('#sizeFormula').textContent=
+`size = min(risk_budget / stop_distance, 50% of portfolio) × overhang_haircut × conviction_multiplier
+overhang_haircut = 1 − overhang_score/200   (score ${z.score} → ×${z.haircut.toFixed(2)})
+conviction_multiplier = 0.5 + conviction/10  (conviction ${z.conv} → ×${z.convMult.toFixed(2)})
++202% row = disclosed holders' aggregate break-even rally. Heuristic, not investment advice.`;
+}
+['szPortfolio','szRisk','szStop','szConv'].forEach(id=>$('#'+id).addEventListener('input',renderSizing));
+
+/* ---- wallet (Solana read-only) ---- */
+const RPCS=['https://api.mainnet-beta.solana.com','https://solana-rpc.publicnode.com','https://rpc.ankr.com/solana'];
+async function readBalance(addr){
+  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr))throw new Error('That does not look like a Solana address.');
+  let lastErr;
+  for(const rpc of RPCS){
+    try{
+      const r=await fetch(rpc,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getBalance',params:[addr]})});
+      if(!r.ok)throw new Error('RPC '+r.status);
+      const j=await r.json();if(j.error)throw new Error(j.error.message||'RPC error');
+      return j.result.value/1e9;
+    }catch(e){lastErr=e}
+  }
+  throw lastErr||new Error('All RPC endpoints failed.');
+}
+async function showWallet(addr){
+  $('#walletOut').innerHTML='<p class="small muted">Reading balance from Solana RPC…</p>';
+  try{
+    const sol=await readBalance(addr);S.walletSol=sol;
+    $('#walletOut').innerHTML=`<div class="bigval">${fmtN(sol,3)} SOL</div>
+      <p class="small muted" style="margin:4px 0">${fmtM(sol*S.price)} at $${fmtN(S.price)} · ${(sol/S.treasury.total_holdings*100).toFixed(6)}% of all treasury SOL ·
+      <a href="https://solscan.io/account/${addr}" target="_blank" rel="noopener">view on Solscan</a></p>`;
+    renderSizing();
+  }catch(e){$('#walletOut').innerHTML='<p class="small red">'+e.message+'</p>';}
+}
+$('#addrBtn').addEventListener('click',()=>{const a=$('#addrInput').value.trim();if(a)showWallet(a);else toast('Paste a Solana address first');});
+$('#phantomBtn').addEventListener('click',async()=>{
+  const p=window.solana;
+  if(!p||!p.isPhantom){toast('Phantom not detected in this browser — paste an address instead');return;}
+  try{const resp=await p.connect({onlyIfTrusted:false});showWallet(resp.publicKey.toString());}
+  catch(e){toast('Phantom connection declined');}
+});
+
+/* ---- decision log ---- */
+const LOG_KEY='overhang-desk-log-v1';
+const loadLog=()=>{try{return JSON.parse(localStorage.getItem(LOG_KEY))||[]}catch(e){return[]}};
+const saveLog=l=>localStorage.setItem(LOG_KEY,JSON.stringify(l));
+function renderLog(){
+  const log=loadLog();$('#logCount').textContent=log.length;
+  $('#logList').innerHTML=log.length?log.map((e,i)=>`<div class="logitem">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <span class="pill ${e.stance==='Buy'?'green':e.stance==='Avoid'||e.stance==='Trim'?'red':'amber'}">${e.stance}</span>
+      <span class="small muted">${new Date(e.ts).toLocaleString()} · SOL $${fmtN(e.price)}${e.size?' · '+fmtM(e.size):''}</span></div>
+    <p style="margin:8px 0 4px">${e.thesis||'<span class="muted">No thesis recorded.</span>'}</p>
+    ${e.invalidation?'<p class="small muted" style="margin:0">Invalidation: '+e.invalidation+'</p>':''}
+    <button class="btn ghost" data-del="${i}" style="margin-top:8px;padding:5px 12px;font-size:12px">Delete</button></div>`).join('')
+    :'<p class="muted small">No decisions logged yet. The first entry is the hardest — and the most useful.</p>';
+  $$('#logList [data-del]').forEach(b=>b.addEventListener('click',()=>{const l=loadLog();l.splice(+b.dataset.del,1);saveLog(l);renderLog();toast('Entry deleted');}));
+}
+$('#logAdd').addEventListener('click',()=>{
+  const thesis=$('#logThesis').value.trim();
+  if(!thesis){toast('Write the thesis first — future you needs it');return;}
+  const log=loadLog();
+  log.unshift({ts:Date.now(),stance:$('#logStance').value,price:+$('#logPrice').value||S.price,
+    size:+$('#logSize').value||null,thesis,invalidation:$('#logInvalid').value.trim()});
+  saveLog(log);renderLog();$('#logThesis').value='';$('#logInvalid').value='';toast('Decision logged');
+});
+$('#logExample').addEventListener('click',()=>{
+  $('#logStance').value='Watch';$('#logPrice').value=S.price.toFixed(2);$('#logSize').value=5000;
+  $('#logThesis').value='Example: exit coverage '+coverage().toFixed(1)+'x and first break-even band near $'+fmtN(disclosed()[0].entry,0)+' cap rallies; wait for mNAV discount or band test.';
+  $('#logInvalid').value='Example: treasury company announces buyback-funded SOL purchases';
+  toast('Example filled — edit, then Add to log');
+});
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href);}
+$('#logExportJson').addEventListener('click',()=>{download('overhang-decision-log.json',JSON.stringify(loadLog(),null,2),'application/json');toast('JSON exported');});
+$('#logExportCsv').addEventListener('click',()=>{
+  const rows=[['timestamp','stance','sol_price','size_usd','thesis','invalidation'],
+    ...loadLog().map(e=>[new Date(e.ts).toISOString(),e.stance,e.price,e.size||'',e.thesis,e.invalidation])];
+  download('overhang-decision-log.csv',rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');toast('CSV exported');});
+$('#logClear').addEventListener('click',()=>{saveLog([]);renderLog();toast('Log cleared');});
+
+/* ---- methodology ---- */
+function renderMethod(){
+  $('#methodBody').innerHTML=`
+  <h3>What this desk is</h3>
+  <p>A decision tool for traders, built on one question: <b>what does the public-company SOL treasury overhang mean for my position?</b> It converts treasury data into resistance bands, equity-discount math and a sizing haircut. It does not predict price.</p>
+  <h3>Data sources (CoinGecko API)</h3>
+  <ul>
+    <li><b>/companies/public_treasury/solana</b> — 22 companies, holdings, disclosed entry value, share of supply. Refreshed live from the public endpoint when reachable.</li>
+    <li><b>/public_treasury/{entity}</b> (Analyst) — mNAV, SOL per share, treasury asset value per share for 9 companies. Snapshot captured ${DATA.analyst.captured_at.slice(0,10)}; the API key stays server-side and never ships in this page.</li>
+    <li><b>/onchain/pools/megafilter</b> (Analyst) — top-15 SOL pool reserves (${fmtM(dex().total_reserve_usd_top15)}) and 24h volume (${fmtM(dex().total_h24_volume_usd_top15)}), scanned across ${dex().pool_count_scanned} pools.</li>
+    <li><b>Solana public RPC getBalance</b> — read-only wallet balance for sizing context. No signing, no transactions.</li>
+  </ul>
+  <h3>Formulas</h3>
+  <div class="formula">break-even price = disclosed entry value / holdings   (8 of 22 companies; 14 undisclosed excluded)
+exit coverage    = treasury value / top-15 SOL pool reserves
+overhang score   = 40·min(coverage/20,1) + 30·top-3 share + 30·disclosed underwater fraction
+implied share px = mNAV × treasury asset value per share   (derived, not a market quote)
+size             = min(risk budget / stop distance, 50% portfolio) × (1 − score/200) × (0.5 + conviction/10)</div>
+  <h3>Honesty box</h3>
+  <ul>
+    <li>Only disclosed entry values are used. Undisclosed holders (including the largest, Forward Industries) have <b>no band</b> — we do not reconstruct cost from filings or guess.</li>
+    <li>DEX reserves are two-sided and exclude CEX depth; exit coverage overstates neither side — it measures on-chain exit only, and says so.</li>
+    <li>mNAV for Galaxy Digital and Lion Group reflects non-SOL businesses; flagged in the table.</li>
+    <li>Snapshot data carries its capture timestamp in the header badge; live mode is labelled when public endpoints respond.</li>
+    <li>Everything here is a heuristic for sizing and journaling. <b>Not investment advice.</b></li>
+  </ul>`;
+}
+
+/* ---- live refresh (public endpoints, no key) ---- */
+async function refreshLive(){
+  try{
+    const [t,p]=await Promise.all([
+      fetch('https://api.coingecko.com/api/v3/companies/public_treasury/solana').then(r=>{if(!r.ok)throw 0;return r.json()}),
+      fetch('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true').then(r=>{if(!r.ok)throw 0;return r.json()})]);
+    if(t&&t.companies&&p&&p.solana){
+      S.treasury={total_holdings:t.total_holdings,total_value_usd:t.total_value_usd,
+        market_cap_dominance:t.market_cap_dominance,companies:t.companies};
+      S.price=p.solana.usd;S.change24h=p.solana.usd_24h_change;S.live=true;
+      init();toast('Live CoinGecko data loaded');
+    }
+  }catch(e){/* snapshot mode already rendered */}
+}
+
+/* ---- init ---- */
+function init(){
+  $('#simPrice').value=Math.round(S.price);
+  $('#logPrice').value=S.price.toFixed(2);
+  renderHeader();renderOverhang();renderBands();renderMnav();renderSizing();renderLog();renderMethod();
+}
+init();
+refreshLive();
+</script>
+</body>
+</html>

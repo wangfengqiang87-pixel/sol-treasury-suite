@@ -1,0 +1,416 @@
+{
+ "captured_at": "2026-12-11T14:38:53.109666+00:00",
+ "price": {
+  "usd": 56.45,
+  "usd_market_cap": 33552487208.560486,
+  "usd_24h_change": -6.487337494216214
+ },
+ "companies": [
+  {
+   "name": "Forward Industries",
+   "symbol": "FWDI.US",
+   "entity_id": "forward-industries",
+   "m_nav": 0.42,
+   "balance_sol": 8727694.0,
+   "entry_usd": 220.27,
+   "entry_disclosed_buys": 3,
+   "last_change_sol": 226396.0,
+   "last_change_type": "buy",
+   "last_change_date": 1794268800000,
+   "last_source_url": "https://www.globenewswire.com/news-release/2026/11/10/3400206/0/en/forward-industries-grows-sol-holdings-to-approximately-8-7-million-sol-increasing-sol-per-share-to-0-0824.html",
+   "tx_count": 10
+  },
+  {
+   "name": "DeFi Development Corp.",
+   "symbol": "DFDV.US",
+   "entity_id": "defi-dev",
+   "m_nav": 0.92,
+   "balance_sol": 2600948.0,
+   "entry_usd": 157.45,
+   "entry_disclosed_buys": 24,
+   "last_change_sol": 5336.0,
+   "last_change_type": "buy",
+   "last_change_date": 1793577600000,
+   "last_source_url": "https://www.globenewswire.com/news-release/2026/11/02/3393117/0/en/defi-development-corp-surpasses-2-6-million-sol-as-chad-s-14-annualized-dividend-rate-takes-effect.html",
+   "tx_count": 37
+  },
+  {
+   "name": "Upexi",
+   "symbol": "UPXI.US",
+   "entity_id": "upexi",
+   "m_nav": 1.86,
+   "balance_sol": 2173204.0,
+   "entry_usd": 144.4,
+   "entry_disclosed_buys": 6,
+   "last_change_sol": 154785.0,
+   "last_change_type": "buy",
+   "last_change_date": 1767139200000,
+   "last_source_url": "https://ir.upexi.com/news-events/press-releases/detail/153/upexi-reports-fiscal-second-quarter-2026-financial-results",
+   "tx_count": 12
+  },
+  {
+   "name": "Solana Company",
+   "symbol": "HSDT.US",
+   "entity_id": "solana-company",
+   "m_nav": null,
+   "balance_sol": 2064717.0,
+   "entry_usd": 231.0,
+   "entry_disclosed_buys": 1,
+   "last_change_sol": -235283.0,
+   "last_change_type": "sell",
+   "last_change_date": 1767139200000,
+   "last_source_url": "https://ir.solanacompany.co/static-files/2485a08c-807a-46c0-8c97-88e142ec24c3",
+   "tx_count": 4
+  },
+  {
+   "name": "Galaxy Digital Holdings Ltd",
+   "symbol": "GLXY.US",
+   "entity_id": "galaxy-digital-holdings-ltd",
+   "m_nav": 5.76,
+   "balance_sol": 760835.0,
+   "entry_usd": 150.81,
+   "entry_disclosed_buys": 1,
+   "last_change_sol": 174642.0,
+   "last_change_type": "buy",
+   "last_change_date": 1782777600000,
+   "last_source_url": "https://investor.galaxy.com/static-files/828a6f22-b8eb-4390-bd2f-e67d73312b6b",
+   "tx_count": 5
+  },
+  {
+   "name": "Yueda Digital Holding",
+   "symbol": "YDKG.US",
+   "entity_id": "yueda-digital-holding",
+   "m_nav": null,
+   "balance_sol": 749965.0,
+   "entry_usd": null,
+   "entry_disclosed_buys": 0,
+   "last_change_sol": 453598.0,
+   "last_change_type": "buy",
+   "last_change_date": 1757376000000,
+   "last_source_url": "https://airnettechnology.gcs-web.com/news-releases/news-release-details/investor-support-airnets-strategy-continues-additional-sol",
+   "tx_count": 2
+  },
+  {
+   "name": "SOL Strategies",
+   "symbol": "HODL.CN",
+   "entity_id": "sol-strategies",
+   "m_nav": 2.36,
+   "balance_sol": 533040.0,
+   "entry_usd": 172.66,
+   "entry_disclosed_buys": 15,
+   "last_change_sol": 14901.0,
+   "last_change_type": "buy",
+   "last_change_date": 1774915200000,
+   "last_source_url": "https://solstrategies.io/press-releases/sol-strategies-march-2026-monthly-business-update",
+   "tx_count": 25
+  },
+  {
+   "name": "Phoenix Group PLC",
+   "symbol": "PHX.AD",
+   "entity_id": "phoenix-group-plc",
+   "m_nav": null,
+   "balance_sol": 508074.0,
+   "entry_usd": null,
+   "entry_disclosed_buys": 0,
+   "last_change_sol": -133926.0,
+   "last_change_type": "sell",
+   "last_change_date": 1767139200000,
+   "last_source_url": "https://phoenixgroupuae.com/news/phoenix-group-reports-q4-and-fy-2025-results-advances-infrastructure-expansion-and-efficiency",
+   "tx_count": 3
+  },
+  {
+   "name": "BitGo Holdings",
+   "symbol": "BTGO.US",
+   "entity_id": "bitgo-holdings",
+   "m_nav": null,
+   "balance_sol": 318375.0,
+   "entry_usd": 109.41,
+   "entry_disclosed_buys": 1,
+   "last_change_sol": 318375.0,
+   "last_change_type": "buy",
+   "last_change_date": 1774915200000,
+   "last_source_url": "https://www.sec.gov/ix?doc=/Archives/edgar/data/0001740604/000174060426000031/btgo-20260331.htm",
+   "tx_count": 1
+  },
+  {
+   "name": "DeFi Technologies",
+   "symbol": "DEFI.NE",
+   "entity_id": "defi-technologies",
+   "m_nav": 1.16,
+   "balance_sol": 61000.0,
+   "entry_usd": null,
+   "entry_disclosed_buys": 0,
+   "last_change_sol": 46625.0,
+   "last_change_type": "buy",
+   "last_change_date": 1754524800000,
+   "last_source_url": "https://www.newswire.ca/news-releases/defi-technologies-provides-monthly-corporate-update-valour-reports-us-947-million-c-1-3-billion-in-aum-and-monthly-net-inflows-of-us-14-4-million-c-19-8-million-in-july-2025-among-other-key-developments-889770272.html",
+   "tx_count": 3
+  },
+  {
+   "name": "KIDZ AI Inc (formerly Classover Holdings)",
+   "symbol": "KIDZ.US",
+   "entity_id": "classover-holdings",
+   "m_nav": null,
+   "balance_sol": 57793.0,
+   "entry_usd": 162.24,
+   "entry_disclosed_buys": 1,
+   "last_change_sol": 662.0,
+   "last_change_type": "buy",
+   "last_change_date": 1759449600000,
+   "last_source_url": "https://classover.com/en/press-releases/classover-strengthens-solana-treasury-strategy-becoming-one-of-the-first-nasdaq-listed-companies-to-accept-sol/",
+   "tx_count": 5
+  },
+  {
+   "name": "WIZE Inc (formerly Mobcast Holdings Inc.)",
+   "symbol": "3664.T",
+   "entity_id": "mobcast-holdings-inc",
+   "m_nav": null,
+   "balance_sol": 50811.67,
+   "entry_usd": 114.07,
+   "entry_disclosed_buys": 6,
+   "last_change_sol": 9018.91,
+   "last_change_type": "buy",
+   "last_change_date": 1781481600000,
+   "last_source_url": "https://ssl4.eir-parts.net/doc/3664/tdnet/2835943/00.pdf",
+   "tx_count": 6
+  },
+  {
+   "name": "SOLAI Limited (formerly BIT Mining)",
+   "symbol": "SLAI.US",
+   "entity_id": "bit-mining",
+   "m_nav": null,
+   "balance_sol": 44412.0,
+   "entry_usd": 179.84,
+   "entry_disclosed_buys": 1,
+   "last_change_sol": 17221.0,
+   "last_change_type": "buy",
+   "last_change_date": 1757548800000,
+   "last_source_url": "https://www.prnewswire.com/news-releases/bit-mining-continues-solana-strategy-with-17-221-sol-purchase-302553787.html",
+   "tx_count": 2
+  },
+  {
+   "name": "Torrent Capital",
+   "symbol": "TORR.V",
+   "entity_id": "torrent-capital",
+   "m_nav": null,
+   "balance_sol": 40039.0,
+   "entry_usd": 161.94,
+   "entry_disclosed_buys": 5,
+   "last_change_sol": 13657.0,
+   "last_change_type": "buy",
+   "last_change_date": 1745884800000,
+   "last_source_url": "https://www.newsfilecorp.com/release/250114/Torrent-Capital-Grows-Its-Solana-Treasury-to-40039-SOL",
+   "tx_count": 5
+  },
+  {
+   "name": "Neptune Digital Assets",
+   "symbol": "NDA.V",
+   "entity_id": "neptune-digital-assets",
+   "m_nav": 1.63,
+   "balance_sol": 33312.0,
+   "entry_usd": null,
+   "entry_disclosed_buys": 0,
+   "last_change_sol": 33312.0,
+   "last_change_type": "buy",
+   "last_change_date": 1750896000000,
+   "last_source_url": "https://neptunedigitalassets.com/neptune-provides-bitcoin-treasury-corporate-update/",
+   "tx_count": 1
+  },
+  {
+   "name": "Exodus Movement",
+   "symbol": "EXOD.US",
+   "entity_id": "exodus-movement",
+   "m_nav": null,
+   "balance_sol": 20673.0,
+   "entry_usd": null,
+   "entry_disclosed_buys": 0,
+   "last_change_sol": 1439.0,
+   "last_change_type": "buy",
+   "last_change_date": 1780185600000,
+   "last_source_url": "https://www.exodus.com/investors/news-events/press-releases/detail/118/exodus-movement-inc-may-2026-treasury-update-and-monthly-metrics",
+   "tx_count": 11
+  },
+  {
+   "name": "DigitalX",
+   "symbol": "DCC.AX",
+   "entity_id": "digitalx",
+   "m_nav": null,
+   "balance_sol": 20423.0,
+   "entry_usd": null,
+   "entry_disclosed_buys": 0,
+   "last_change_sol": 95.8,
+   "last_change_type": "buy",
+   "last_change_date": 1765929600000,
+   "last_source_url": "https://clients3.weblink.com.au/pdf/DCC/03038379.pdf",
+   "tx_count": 3
+  },
+  {
+   "name": "Linekong Interactive Group Co., Ltd",
+   "symbol": "8267.HK",
+   "entity_id": "linekong-interactive-group-co-ltd",
+   "m_nav": null,
+   "balance_sol": 18205.0,
+   "entry_usd": 165.0,
+   "entry_disclosed_buys": 1,
+   "last_change_sol": 18205.0,
+   "last_change_type": "buy",
+   "last_change_date": 1757376000000,
+   "last_source_url": "https://www.hkexnews.hk/listedco/listconews/gem/2025/0909/2025090901188_c.pdf",
+   "tx_count": 1
+  },
+  {
+   "name": "The Brooker Group",
+   "symbol": "BTC.BK",
+   "entity_id": "the-brooker-group",
+   "m_nav": 2.38,
+   "balance_sol": 14706.0,
+   "entry_usd": null,
+   "entry_disclosed_buys": 0,
+   "last_change_sol": 14706.0,
+   "last_change_type": "buy",
+   "last_change_date": 1751241600000,
+   "last_source_url": "https://weblink.set.or.th/dat/news/202508/0634NWS140820251854142290E.pdf",
+   "tx_count": 1
+  },
+  {
+   "name": "DevvStream",
+   "symbol": "DEVS",
+   "entity_id": "devvstream",
+   "m_nav": null,
+   "balance_sol": 12127.64,
+   "entry_usd": null,
+   "entry_disclosed_buys": 0,
+   "last_change_sol": 12127.64,
+   "last_change_type": "buy",
+   "last_change_date": 1759795200000,
+   "last_source_url": "https://www.devvstream.com/news/news-releases/devvstream-reports-btc-and-sol-reserves-as-cryptotreasury-program-accelerates",
+   "tx_count": 1
+  },
+  {
+   "name": "Lion Group Holding",
+   "symbol": "LGHL.US",
+   "entity_id": "lion-group-holding",
+   "m_nav": 67.11,
+   "balance_sol": 10820.0,
+   "entry_usd": null,
+   "entry_disclosed_buys": 0,
+   "last_change_sol": 4113.0,
+   "last_change_type": "buy",
+   "last_change_date": 1765411200000,
+   "last_source_url": "https://www.sec.gov/Archives/edgar/data/1806524/000121390025120390/ea026911201ex99-1_lion.htm",
+   "tx_count": 3
+  },
+  {
+   "name": "Pioneer AI Foundry Inc",
+   "symbol": "JPEG.NE",
+   "entity_id": "pioneer-ai-foundry-inc",
+   "m_nav": null,
+   "balance_sol": 1321.0700000000002,
+   "entry_usd": null,
+   "entry_disclosed_buys": 0,
+   "last_change_sol": -665.93,
+   "last_change_type": "sell",
+   "last_change_date": 1766448000000,
+   "last_source_url": "https://www.newsfilecorp.com/release/278881/Pioneer-AI-Foundry-Completes-Internal-Testing-for-MCP-Cloud-Environment-and-Provides-Digital-Asset-Treasury-and-Venture-Update",
+   "tx_count": 2
+  }
+ ],
+ "dex": {
+  "total_reserve_usd_top15": 57386165.965900004,
+  "total_h24_volume_usd_top15": 99813690.95719557,
+  "pool_count_scanned": 34,
+  "pools": [
+   {
+    "name": "SOL / USDC",
+    "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+    "reserve_in_usd": 13879195.9799,
+    "h24_volume_usd": 55074872.2207766
+   },
+   {
+    "name": "SOL / USDC",
+    "address": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+    "reserve_in_usd": 9271945.1873,
+    "h24_volume_usd": 2287472.24078789
+   },
+   {
+    "name": "SOL / USDC",
+    "address": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+    "reserve_in_usd": 4500992.9379,
+    "h24_volume_usd": 11852218.1794299
+   },
+   {
+    "name": "USDC / SOL",
+    "address": "Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
+    "reserve_in_usd": 3897374.4374,
+    "h24_volume_usd": 1333186.91759521
+   },
+   {
+    "name": "jellyjelly / SOL",
+    "address": "3bC2e2RxcfvF9oP22LvbaNsVwoS2T98q6ErCRoayQYdq",
+    "reserve_in_usd": 3599532.982,
+    "h24_volume_usd": 1429337.62941809
+   },
+   {
+    "name": "WETH / SOL",
+    "address": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+    "reserve_in_usd": 3422617.1556,
+    "h24_volume_usd": 5218744.58106892
+   },
+   {
+    "name": "USDG / SOL",
+    "address": "5KqohoeGjTjyHAFJJywK4J7fkFuK82PfMyuseGgLKZu2",
+    "reserve_in_usd": 3004978.7609,
+    "h24_volume_usd": 1817776.19184845
+   },
+   {
+    "name": "UOF / SOL",
+    "address": "A8VhhAW1csun1CSdoeRYH8giZu8ZU8h4Swdj9cbjVGuP",
+    "reserve_in_usd": 2444106.9622,
+    "h24_volume_usd": 1241240.30235824
+   },
+   {
+    "name": "SOL / USDC",
+    "address": "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
+    "reserve_in_usd": 2361529.737,
+    "h24_volume_usd": 10555643.431042
+   },
+   {
+    "name": "SOL / USDC",
+    "address": "BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y",
+    "reserve_in_usd": 2114298.5646,
+    "h24_volume_usd": 2224710.63898988
+   },
+   {
+    "name": "HYPE / SOL",
+    "address": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
+    "reserve_in_usd": 1878574.9093,
+    "h24_volume_usd": 1553806.60058283
+   },
+   {
+    "name": "UOF / SOL",
+    "address": "CFbnEbxiy5VB2d9cBz5dGKGAbuS9uP9NwoNvdrYHpYpz",
+    "reserve_in_usd": 1833274.6755,
+    "h24_volume_usd": 930960.288656528
+   },
+   {
+    "name": "PUMP / SOL",
+    "address": "BofA2ViUSudPBTUms2KRuG6AHNeMawjNfwqTJDgx5BKW",
+    "reserve_in_usd": 1831928.8919,
+    "h24_volume_usd": 1834065.9116998
+   },
+   {
+    "name": "HYPE / SOL",
+    "address": "81GpCm4d13y8TozYtThabuSCLQN2o3bbrvDogXFPn8sA",
+    "reserve_in_usd": 1717771.6972,
+    "h24_volume_usd": 1511280.75474107
+   },
+   {
+    "name": "MPLX / SOL",
+    "address": "BxRhW4q1wTRwJkJ1C4NR4yJCRL2uusoju4g1bVenspZK",
+    "reserve_in_usd": 1628043.0872,
+    "h24_volume_usd": 948375.06820016
+   }
+  ]
+ },
+ "sources_note": "Derived at build time from CoinGecko Analyst snapshot; endpoints listed in README."
+}

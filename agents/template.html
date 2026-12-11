@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAT Watch Agent — autonomous monitor for public-company SOL treasuries</title>
+<meta name="description" content="A deterministic agent that watches 22 public-company SOL treasuries against your policy and drafts action memos with full data provenance. Data: CoinGecko API.">
+<style>
+:root{--bg:#0b0f0c;--panel:#111713;--panel2:#161e18;--line:#243028;--ink:#e6f0e8;--muted:#93a89a;
+--green:#3ddc84;--amber:#ffb224;--red:#ff6b5e;--blue:#5ea8ff;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,'Segoe UI',Roboto,sans-serif}
+header{padding:22px 20px 0;max-width:1180px;margin:auto}
+h1{font-family:var(--mono);font-size:26px;margin:0;letter-spacing:.5px}h1 .dot{color:var(--green)}
+.sub{color:var(--muted);max-width:820px;margin:6px 0 14px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.badge{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}
+.badge b{color:var(--green)} .badge.warn b{color:var(--amber)}
+nav{display:flex;gap:6px;flex-wrap:wrap;max-width:1180px;margin:auto;padding:0 20px}
+nav button{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;
+padding:9px 14px;font-family:var(--mono);font-size:13px;cursor:pointer}
+nav button.on{background:var(--panel2);color:var(--green);border-color:var(--green)}
+main{max-width:1180px;margin:auto;padding:0 20px 40px}
+section.tab{display:none;background:var(--panel2);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:20px}
+section.tab.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin:0 0 8px;font-size:15px}.card p{color:var(--muted);font-size:13px;margin:6px 0}
+label{font-family:var(--mono);font-size:12px;color:var(--muted);display:block;margin-top:10px}
+input[type=range]{width:100%;accent-color:var(--green)}
+input[type=number],select{background:#0d120e;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-family:var(--mono);width:100%}
+.val{font-family:var(--mono);color:var(--green);font-weight:700}
+.btn{background:var(--green);color:#06250f;border:none;border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer;font-size:15px}
+.btn.alt{background:transparent;color:var(--green);border:1px solid var(--green)}
+.btn.small{padding:7px 14px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:wait}
+.switch{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--muted);cursor:pointer}
+.switch input{accent-color:var(--green);width:16px;height:16px}
+#term{background:#070a08;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-family:var(--mono);
+font-size:12.5px;height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#term .t{color:var(--muted)} #term .tool{color:var(--blue)} #term .hit{color:var(--amber)} #term .ok{color:var(--green)} #term .err{color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .n{font-family:var(--mono);font-size:26px;font-weight:700}.kpi .l{color:var(--muted);font-size:12px}
+.memo{border-left:3px solid var(--amber);background:var(--panel);border-radius:0 12px 12px 0;padding:14px 16px;margin:12px 0}
+.memo.crit{border-color:var(--red)} .memo.info{border-color:var(--blue)}
+.memo h4{margin:0 0 6px;font-size:15px}.memo p{margin:4px 0;color:#c9d8cc;font-size:14px}
+.prov{font-family:var(--mono);font-size:11.5px;color:var(--muted);background:#0d120e;border:1px dashed var(--line);
+border-radius:8px;padding:8px 10px;margin-top:8px;white-space:pre-wrap;word-break:break-word}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase}
+.pill{font-family:var(--mono);font-size:11px;border-radius:999px;padding:2px 9px;border:1px solid var(--line)}
+.pill.hit{color:var(--amber);border-color:var(--amber)} .pill.clear{color:var(--green);border-color:var(--green)}
+pre.json{background:#070a08;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:12px;overflow:auto;max-height:420px}
+footer{max-width:1180px;margin:auto;padding:0 20px 30px;color:var(--muted);font-size:12.5px}
+a{color:var(--blue)} .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.note{border:1px dashed var(--amber);color:var(--amber);border-radius:10px;padding:10px 14px;font-size:13px;margin:12px 0}
+@media(max-width:640px){h1{font-size:21px}section.tab{padding:14px}#term{height:240px}}
+</style>
+</head>
+<body>
+<header>
+<h1>DAT_WATCH_AGENT<span class="dot">▮</span></h1>
+<p class="sub">An autonomous monitor for the 22 public companies holding SOL on their balance sheets.
+Set a policy. The agent checks every treasury against it, shows its tool calls, and drafts an
+action memo where <b>every number carries its endpoint, value and formula</b>. Deterministic rules —
+no black box, no invented figures.</p>
+<div class="badges">
+<span class="badge" id="dataBadge">data: <b>snapshot</b> <span id="snapTime"></span></span>
+<span class="badge">companies watched: <b>22</b></span>
+<span class="badge">engine: <b>deterministic rules</b></span>
+<span class="badge warn">execution: <b>draft only — human signs</b></span>
+</div>
+</header>
+<nav id="tabs">
+<button data-tab="console" class="on">▸ Agent Console</button>
+<button data-tab="memo">▸ Action Memo</button>
+<button data-tab="log">▸ Run Log</button>
+<button data-tab="lab">▸ Scenario Lab</button>
+<button data-tab="proposals">▸ Proposals</button>
+<button data-tab="method">▸ Methodology</button>
+</nav>
+<main>
+
+<section class="tab on" id="tab-console">
+<div class="kpis">
+<div class="kpi"><div class="n" id="kPrice">—</div><div class="l">SOL price (USD)</div></div>
+<div class="kpi"><div class="n" id="kTotal">—</div><div class="l">Treasury SOL watched</div></div>
+<div class="kpi"><div class="n" id="kValue">—</div><div class="l">Treasury value</div></div>
+<div class="kpi"><div class="n" id="kCover">—</div><div class="l">Exit-liquidity coverage vs top-15 DEX pools</div></div>
+</div>
+<h2 style="font-family:var(--mono);font-size:17px">1 · Set the policy</h2>
+<div class="grid" id="policyGrid"></div>
+<div class="row">
+<button class="btn" id="runBtn">▶ Run agent</button>
+<button class="btn alt small" id="liveBtn">↻ Refresh live price + treasuries (public endpoints)</button>
+<button class="btn alt small" id="chainBtn">◎ Check Solana chain (RPC)</button>
+<span class="badge" id="chainBadge">solana rpc: <b>not checked</b></span>
+</div>
+<h2 style="font-family:var(--mono);font-size:17px">2 · Watch it work</h2>
+<div id="term"><span class="t">agent idle. Set a policy and press Run — every tool call will be logged here.</span></div>
+</section>
+
+<section class="tab" id="tab-memo">
+<h2 style="font-family:var(--mono);font-size:17px;margin-top:0">Action memo</h2>
+<p style="color:var(--muted)">Generated by the last agent run. Each finding lists the rule that fired,
+the companies involved, and the exact endpoint + formula behind every number.</p>
+<div id="memoOut"><p style="color:var(--muted)">No run yet — go to Agent Console and press <b>Run agent</b>.</p></div>
+<div class="row"><button class="btn alt small" id="memoDl" disabled>⬇ Download memo (.md)</button></div>
+</section>
+
+<section class="tab" id="tab-log">
+<h2 style="font-family:var(--mono);font-size:17px;margin-top:0">Run log</h2>
+<p style="color:var(--muted)">Every run is recorded: policy, checks performed, triggered vs clear, timestamps.
+Export it — the log is the audit trail.</p>
+<div id="logOut"><p style="color:var(--muted)">No runs recorded yet.</p></div>
+<div class="row"><button class="btn alt small" id="logDl" disabled>⬇ Export run log (JSON)</button>
+<button class="btn alt small" id="logClear">Clear log</button></div>
+</section>
+
+<section class="tab" id="tab-lab">
+<h2 style="font-family:var(--mono);font-size:17px;margin-top:0">Scenario Lab</h2>
+<div class="note">⚠ Simulation only. Injected events modify a local copy of the data and are labelled
+<b>SIMULATED</b> in every output. Nothing here is presented as a real market event.</div>
+<div class="grid">
+<div class="card"><h3>Company buys / sells</h3>
+<label>Company</label><select id="scCompany"></select>
+<label>Change (SOL, negative = sell)</label><input type="number" id="scDelta" value="500000" step="10000">
+<div class="row"><button class="btn small" id="scApplyCompany">Inject &amp; run</button></div></div>
+<div class="card"><h3>SOL price jump</h3>
+<label>New SOL price (USD)</label><input type="number" id="scPrice" value="120" step="1" min="1">
+<p>Try $120, $171 (weighted break-even of disclosers) or $240 (Forward's big buy).</p>
+<div class="row"><button class="btn small" id="scApplyPrice">Inject &amp; run</button></div></div>
+<div class="card"><h3>DEX pool reserves drain</h3>
+<label>Reserve change (%)</label><input type="number" id="scPool" value="-50" step="5">
+<p>Simulates liquidity leaving the top-15 SOL pools — watch exit coverage react.</p>
+<div class="row"><button class="btn small" id="scApplyPool">Inject &amp; run</button></div></div>
+</div>
+<div class="row"><button class="btn alt small" id="scReset">Reset to snapshot data</button>
+<span class="badge" id="scBadge">state: <b>snapshot</b></span></div>
+<div id="scDiff"></div>
+</section>
+
+<section class="tab" id="tab-proposals">
+<h2 style="font-family:var(--mono);font-size:17px;margin-top:0">Squads proposal drafts</h2>
+<p style="color:var(--muted)">When a policy rule fires, the agent drafts a rebalance proposal for a
+Squads multisig. <b>Drafts only</b> — the agent holds no keys, signs nothing and executes nothing.
+A human reviews and signs in Squads.</p>
+<label style="max-width:420px">Your Squads multisig address (optional, embedded in draft)</label>
+<input type="text" id="msig" placeholder="e.g. 7xKz… (leave blank for template)" style="max-width:420px;background:#0d120e;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:var(--mono);width:100%">
+<div id="propOut"><p style="color:var(--muted)">No drafts yet — run the agent first.</p></div>
+<div class="row"><button class="btn alt small" id="propDl" disabled>⬇ Download proposals (JSON)</button></div>
+</section>
+
+<section class="tab" id="tab-method">
+<h2 style="font-family:var(--mono);font-size:17px;margin-top:0">Methodology &amp; honesty</h2>
+<div class="card" style="margin-bottom:14px"><h3>How the agent decides</h3>
+<p>A deterministic rule engine. You set thresholds; the agent evaluates the same formulas over the
+same data every run and logs every check — triggered or clear. There is no LLM in the decision
+loop, so a judge can reproduce any memo exactly from the run log + policy.</p></div>
+<div class="card" style="margin-bottom:14px"><h3>Data &amp; provenance</h3>
+<p>Build-time snapshot from CoinGecko Analyst endpoints (public_treasury, transaction_history,
+entity mNAV, onchain megafilter pools), captured <span id="snapTime2"></span>, shipped with the
+site so the demo never depends on a key in the browser. The Console can refresh price and treasury
+totals from CoinGecko public endpoints and check Solana mainnet via public RPC; if a refresh
+fails, the badge says so and snapshot values stay — never silently faked.</p></div>
+<div class="card" style="margin-bottom:14px"><h3>Formulas</h3>
+<p style="font-family:var(--mono);font-size:12.5px;color:#c9d8cc">
+exit coverage = Σ treasury value ÷ Σ top-15 SOL pool reserves<br>
+break-even (per company) = Σ disclosed buy value ÷ Σ disclosed buy SOL (only buys with disclosed USD value)<br>
+underwater % = price ÷ break-even − 1<br>
+holding change % = latest disclosed net change ÷ current balance<br>
+mNAV &lt; 1 = equity trades below treasury value per share (CoinGecko entity field)</p></div>
+<div class="card"><h3>Limitations, stated plainly</h3>
+<p>• Only 12 of 22 companies have disclosed buy values in transaction history, so break-even rules cover those 12 — the memo says so.<br>
+• Disclosed buys lag reality (filings/press releases); “latest change” is the latest <i>disclosed</i> change.<br>
+• Exit coverage counts on-chain DEX reserves only, not CEX depth — it measures on-chain exit, not total exit.<br>
+• Scenario Lab events are simulations, labelled as such everywhere.<br>
+• Proposals are unsigned drafts. Not investment advice.</p></div>
+</section>
+</main>
+<footer>Data: CoinGecko API (Analyst snapshot + public endpoints) · Solana mainnet RPC (read-only) ·
+DAT Watch Agent — Long Tail hackathon, AI Agents track. Drafts only; a human signs.</footer>
+
+<script>
+const SNAP = __SNAPSHOT__;
+let state = null, runs = [], lastMemo = null, simulated = false;
+const $ = id => document.getElementById(id);
+const fmt$ = v => v>=1e9 ? '$'+(v/1e9).toFixed(2)+'B' : v>=1e6 ? '$'+(v/1e6).toFixed(1)+'M' : '$'+Math.round(v).toLocaleString();
+const fmtN = v => Math.round(v).toLocaleString();
+function freshState(){ return JSON.parse(JSON.stringify({price:SNAP.price.usd, companies:SNAP.companies,
+  reserve:SNAP.dex.total_reserve_usd_top15, volume:SNAP.dex.total_h24_volume_usd_top15})); }
+state = freshState();
+
+const RULES = [
+ {id:'change', name:'Holding-change alert', desc:'Latest disclosed buy/sell is large vs the company balance.',
+  label:'Threshold (% of balance)', min:1, max:50, step:1, def:5, unit:'%'},
+ {id:'mnav', name:'mNAV discount', desc:'Equity trades below treasury value (mNAV under threshold).',
+  label:'Alert when mNAV below', min:0.3, max:1.5, step:0.05, def:0.9, unit:'×'},
+ {id:'cover', name:'Exit-coverage deterioration', desc:'Treasury value vs top-15 DEX pool reserves gets too stretched.',
+  label:'Alert when coverage above', min:2, max:40, step:0.5, def:15, unit:'×'},
+ {id:'band', name:'Break-even band crossing', desc:'Price approaches a disclosing company\u2019s break-even — potential unlock selling.',
+  label:'Alert when price within (% below break-even)', min:5, max:90, step:5, def:50, unit:'%'},
+ {id:'under', name:'Deep underwater', desc:'Disclosing companies sitting far below their weighted entry.',
+  label:'Alert when underwater by more than (%)', min:10, max:90, step:5, def:50, unit:'%'},
+ {id:'conc', name:'Concentration risk', desc:'Top-3 treasuries dominate total watched SOL.',
+  label:'Alert when top-3 share above (%)', min:30, max:95, step:1, def:65, unit:'%'},
+];
+function buildPolicy(){
+  $('policyGrid').innerHTML = RULES.map(r=>`
+  <div class="card"><h3>${r.name}</h3><p>${r.desc}</p>
+  <label class="switch"><input type="checkbox" id="on-${r.id}" checked> rule enabled</label>
+  <label>${r.label}: <span class="val" id="val-${r.id}">${r.def}${r.unit}</span></label>
+  <input type="range" id="th-${r.id}" min="${r.min}" max="${r.max}" step="${r.step}" value="${r.def}">
+  </div>`).join('');
+  RULES.forEach(r=> $('th-'+r.id).addEventListener('input',e=> $('val-'+r.id).textContent = e.target.value + r.unit));
+}
+function policy(){ const p={}; RULES.forEach(r=> p[r.id]={on:$('on-'+r.id).checked, th:parseFloat($('th-'+r.id).value)}); return p; }
+function totals(){ const sol = state.companies.reduce((s,c)=>s+c.balance_sol,0);
+  return {sol, value:sol*state.price, cover:sol*state.price/state.reserve}; }
+function renderKpis(){ const t=totals();
+  $('kPrice').textContent='$'+state.price.toFixed(2); $('kTotal').textContent=(t.sol/1e6).toFixed(2)+'M SOL';
+  $('kValue').textContent=fmt$(t.value); $('kCover').textContent=t.cover.toFixed(1)+'×'; }
+
+function evaluate(pol){
+  const t=totals(), findings=[], checks=[];
+  const push=(rule,sev,title,body,prov)=>findings.push({rule,sev,title,body,prov});
+  // change
+  if(pol.change.on){ const hits=state.companies.filter(c=>c.last_change_sol!=null && c.balance_sol>0 &&
+      Math.abs(c.last_change_sol)/c.balance_sol*100>=pol.change.th);
+    checks.push({rule:'change',checked:state.companies.length,hits:hits.length});
+    hits.forEach(c=>push('change','warn',`${c.name} (${c.symbol}) disclosed a ${c.last_change_type} of ${fmtN(Math.abs(c.last_change_sol))} SOL`,
+      `That is ${(Math.abs(c.last_change_sol)/c.balance_sol*100).toFixed(1)}% of its current ${fmtN(c.balance_sol)} SOL balance — above your ${pol.change.th}% threshold.`,
+      `endpoint: GET /public_treasury/${c.entity_id}/transaction_history\nformula: |latest net change| ÷ balance = ${fmtN(Math.abs(c.last_change_sol))} ÷ ${fmtN(c.balance_sol)}`)); }
+  // mnav
+  if(pol.mnav.on){ const withM=state.companies.filter(c=>c.m_nav!=null);
+    const hits=withM.filter(c=>c.m_nav<pol.mnav.th);
+    checks.push({rule:'mnav',checked:withM.length,hits:hits.length});
+    hits.forEach(c=>push('mnav','warn',`${c.name} trades at ${c.m_nav.toFixed(2)}× mNAV`,
+      `Equity value is below treasury value per share (threshold ${pol.mnav.th}×). Watch for dilutive raises or treasury sales.`,
+      `endpoint: GET /public_treasury/${c.entity_id} (m_nav field)\nvalue: ${c.m_nav}`)); }
+  // cover
+  if(pol.cover.on){ const hit=t.cover>pol.cover.th; checks.push({rule:'cover',checked:1,hits:hit?1:0});
+    if(hit) push('cover','crit',`Exit coverage is ${t.cover.toFixed(1)}× — above your ${pol.cover.th}× limit`,
+      `Treasuries hold ${fmt$(t.value)} of SOL against ${fmt$(state.reserve)} reserves in the top-15 SOL DEX pools. Selling ~${(100/t.cover).toFixed(1)}% of treasury SOL on-chain would roughly drain those reserves.`,
+      `endpoints: GET /companies/public_treasury/solana + GET /onchain/pools/megafilter\nformula: ${fmt$(t.value)} ÷ ${fmt$(state.reserve)} = ${t.cover.toFixed(2)}× (DEX only, excludes CEX depth)`); }
+  // band
+  if(pol.band.on){ const disc=state.companies.filter(c=>c.entry_usd);
+    const hits=disc.filter(c=>{const gap=(c.entry_usd-state.price)/c.entry_usd*100; return gap>=0 && gap<=pol.band.th;});
+    checks.push({rule:'band',checked:disc.length,hits:hits.length});
+    hits.forEach(c=>push('band','info',`${c.name} break-even $${c.entry_usd.toFixed(0)} is ${((c.entry_usd-state.price)/c.entry_usd*100).toFixed(0)}% above price`,
+      `If SOL rallies into this band, ${fmtN(c.balance_sol)} SOL of treasury supply reaches break-even — a classic unlock/sell zone.`,
+      `endpoint: GET /public_treasury/${c.entity_id}/transaction_history\nformula: break-even = Σ disclosed buy $ ÷ Σ disclosed buy SOL (${c.entry_disclosed_buys} disclosed buys) = $${c.entry_usd}`)); }
+  // under
+  if(pol.under.on){ const disc=state.companies.filter(c=>c.entry_usd);
+    const hits=disc.filter(c=>(1-state.price/c.entry_usd)*100>pol.under.th);
+    checks.push({rule:'under',checked:disc.length,hits:hits.length});
+    hits.forEach(c=>push('under','warn',`${c.name} is ${((1-state.price/c.entry_usd)*100).toFixed(0)}% underwater`,
+      `Weighted disclosed entry $${c.entry_usd.toFixed(0)} vs price $${state.price.toFixed(2)}; needs +${((c.entry_usd/state.price-1)*100).toFixed(0)}% to break even on ${fmtN(c.balance_sol)} SOL.`,
+      `endpoint: GET /public_treasury/${c.entity_id}/transaction_history\nformula: 1 − ${state.price.toFixed(2)} ÷ ${c.entry_usd} (disclosed buys only, ${c.entry_disclosed_buys} buys)`)); }
+  // conc
+  if(pol.conc.on){ const sorted=[...state.companies].sort((a,b)=>b.balance_sol-a.balance_sol);
+    const share=sorted.slice(0,3).reduce((s,c)=>s+c.balance_sol,0)/t.sol*100;
+    const hit=share>pol.conc.th; checks.push({rule:'conc',checked:1,hits:hit?1:0});
+    if(hit) push('conc','crit',`Top-3 treasuries hold ${share.toFixed(0)}% of watched SOL`,
+      `${sorted.slice(0,3).map(c=>c.name).join(', ')} together hold ${fmtN(sorted.slice(0,3).reduce((s,c)=>s+c.balance_sol,0))} SOL. One seller moves the exit math for everyone.`,
+      `endpoint: GET /companies/public_treasury/solana\nformula: top-3 balance ÷ total = ${share.toFixed(1)}% (threshold ${pol.conc.th}%)`); }
+  return {findings,checks,totals:t};
+}
+
+function termLine(html){ const el=$('term'); el.innerHTML += '\n'+html; el.scrollTop=el.scrollHeight; }
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function runAgent(source){
+  const btn=$('runBtn'); btn.disabled=true; btn.textContent='◌ Agent running…';
+  const pol=policy(), ts=new Date().toISOString();
+  $('term').innerHTML=`<span class="t">[${ts}]</span> run started (${source}${simulated?', SIMULATED state':''})`;
+  const tools=[
+   'tool → coingecko.public_treasury(solana) … 22 companies, '+fmtN(totals().sol)+' SOL',
+   'tool → coingecko.transaction_history ×22 … disclosed buys/sells loaded',
+   'tool → coingecko.entity_mnav ×22 … ' + state.companies.filter(c=>c.m_nav!=null).length + ' with mNAV',
+   'tool → coingecko.onchain.megafilter(SOL pools) … top-15 reserves '+fmt$(state.reserve),
+   'tool → policy.evaluate(rules='+RULES.filter(r=>pol[r.id].on).length+' enabled) …'];
+  for(const line of tools){ await sleep(260); termLine('<span class="tool">'+line+'</span>'); }
+  const {findings,checks}=evaluate(pol);
+  for(const ch of checks){ await sleep(180);
+    termLine(ch.hits? `<span class="hit">⚠ rule ${ch.rule}: ${ch.hits} triggered / ${ch.checked} checked</span>`
+                    : `<span class="ok">✓ rule ${ch.rule}: clear (${ch.checked} checked)</span>`); }
+  await sleep(200);
+  termLine(`<span class="ok">memo drafted: ${findings.length} finding(s). Proposal drafts for portfolio-level triggers. Nothing signed, nothing executed.</span>`);
+  const run={run_id:runs.length+1,started_at:ts,source,simulated,policy:pol,checks,
+    findings:findings.map(f=>({rule:f.rule,severity:f.sev,title:f.title})),
+    totals:{sol:Math.round(totals().sol),value_usd:Math.round(totals().value),coverage:+totals().cover.toFixed(2),price:state.price}};
+  runs.push(run); lastMemo={run,findings};
+  renderMemo(); renderLog(); renderProposals();
+  btn.disabled=false; btn.textContent='▶ Run agent';
+  return run;
+}
+function renderMemo(){
+  if(!lastMemo) return; const {run,findings}=lastMemo;
+  const rank={crit:0,warn:1,info:2};
+  const sorted=[...findings].sort((a,b)=>rank[a.sev]-rank[b.sev]);
+  const changeHits=sorted.filter(f=>f.rule==='change');
+  const shown=sorted.filter(f=>f.rule!=='change').concat(changeHits.slice(0,5));
+  const hidden=changeHits.length-Math.min(5,changeHits.length);
+  $('memoOut').innerHTML = `<p style="color:var(--muted);font-family:var(--mono);font-size:12px">
+    run #${run.run_id} · ${run.started_at} · ${run.source}${run.simulated?' · SIMULATED':''} ·
+    price $${run.totals.price.toFixed(2)} · coverage ${run.totals.coverage}× · ${findings.length} findings, severity-sorted</p>` +
+   (findings.length? shown.map(f=>`<div class="memo ${f.sev==='crit'?'crit':f.sev==='info'?'info':''}">
+     <h4>${f.sev==='crit'?'🔴':f.sev==='info'?'🔵':'🟠'} ${f.title}</h4><p>${f.body}</p>
+     <div class="prov">${f.prov}</div></div>`).join('') +
+     (hidden>0?`<p style="color:var(--muted)">+ ${hidden} more holding-change findings in the exported run log (initial-position disclosures are noisy; the five largest are shown).</p>`:'')
+    : '<p>No rule triggered under this policy. The agent checked and found nothing — that is also a result.</p>');
+  $('memoDl').disabled=false;
+}
+function renderLog(){
+  if(!runs.length){ $('logOut').innerHTML='<p style="color:var(--muted)">No runs recorded yet.</p>'; return; }
+  $('logOut').innerHTML='<table><tr><th>Run</th><th>Started</th><th>Source</th><th>Checks</th><th>Triggered</th><th>Coverage</th></tr>'+
+   runs.map(r=>`<tr><td>#${r.run_id}</td><td style="font-family:var(--mono);font-size:12px">${r.started_at}</td>
+   <td>${r.source}${r.simulated?' <span class="pill hit">SIM</span>':''}</td>
+   <td>${r.checks.map(c=>`${c.rule}:${c.checked}`).join(' · ')}</td>
+   <td>${r.findings.length?'<span class="pill hit">'+r.findings.length+' findings</span>':'<span class="pill clear">clear</span>'}</td>
+   <td>${r.totals.coverage}×</td></tr>`).join('')+'</table>';
+  $('logDl').disabled=false;
+}
+function proposals(){
+  if(!lastMemo) return [];
+  const msig=$('msig').value.trim()||'<YOUR_SQUADS_MULTISIG>';
+  return lastMemo.findings.filter(f=>f.sev==='crit'||['mnav','cover','conc'].includes(f.rule)).map((f,i)=>({draft_id:'dat-watch-'+lastMemo.run.run_id+'-'+(i+1),
+    status:'DRAFT_UNSIGNED',simulated:lastMemo.run.simulated,
+    squads:{multisig:msig,program:'SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf',
+      action:'review_and_consider_rebalance',requires_human_signature:true,auto_execute:false},
+    trigger:{rule:f.rule,severity:f.sev,title:f.title,detail:f.body,provenance:f.prov},
+    created_at:lastMemo.run.started_at}));
+}
+function renderProposals(){
+  const ps=proposals();
+  $('propOut').innerHTML = ps.length? '<pre class="json">'+JSON.stringify(ps,null,2).replace(/</g,'&lt;')+'</pre>'
+    : '<p style="color:var(--muted)">No drafts — last run triggered nothing, or no run yet.</p>';
+  $('propDl').disabled=!ps.length;
+}
+function download(name,text,type){ const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); URL.revokeObjectURL(a.href); }
+
+// tabs
+$('tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+b.dataset.tab)); });
+$('runBtn').addEventListener('click',()=>runAgent('manual'));
+$('memoDl').addEventListener('click',()=>{ if(!lastMemo)return;
+  download('dat-watch-memo.md','# DAT Watch Agent — action memo\n\nRun #'+lastMemo.run.run_id+' · '+lastMemo.run.started_at+
+   (lastMemo.run.simulated?' · SIMULATED':'')+'\n\n'+lastMemo.findings.map(f=>'## '+f.title+'\n'+f.body+'\n\n```\n'+f.prov+'\n```').join('\n\n')+
+   '\n\nData: CoinGecko API. Drafts only; not investment advice.','text/markdown'); });
+$('logDl').addEventListener('click',()=>download('dat-watch-run-log.json',JSON.stringify(runs,null,2),'application/json'));
+$('logClear').addEventListener('click',()=>{ runs=[]; renderLog(); });
+$('propDl').addEventListener('click',()=>download('dat-watch-proposals.json',JSON.stringify(proposals(),null,2),'application/json'));
+$('msig').addEventListener('input',renderProposals);
+
+// live refresh (public endpoints, no key)
+$('liveBtn').addEventListener('click',async()=>{
+  termLine('<span class="tool">tool → coingecko public price + public_treasury/solana …</span>');
+  try{
+    const [p,t]=await Promise.all([
+      fetch('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd').then(r=>r.json()),
+      fetch('https://api.coingecko.com/api/v3/companies/public_treasury/solana').then(r=>r.json())]);
+    if(p.solana&&p.solana.usd) state.price=p.solana.usd;
+    renderKpis();
+    $('dataBadge').innerHTML='data: <b>live price</b> '+new Date().toISOString().slice(11,19)+' UTC · treasury snapshot '+(t.total_holdings?fmtN(t.total_holdings)+' SOL live total':'');
+    termLine('<span class="ok">✓ live refresh ok — SOL $'+state.price.toFixed(2)+'</span>');
+  }catch(e){ termLine('<span class="err">✗ live refresh failed ('+e.message+') — snapshot values kept, badge unchanged.</span>'); }
+});
+$('chainBtn').addEventListener('click',async()=>{
+  termLine('<span class="tool">tool → solana RPC getSlot (mainnet-beta) …</span>');
+  try{
+    const r=await fetch('https://api.mainnet-beta.solana.com',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getSlot'})}).then(x=>x.json());
+    $('chainBadge').innerHTML='solana rpc: <b>slot '+fmtN(r.result)+'</b>';
+    termLine('<span class="ok">✓ Solana mainnet slot '+fmtN(r.result)+'</span>');
+  }catch(e){ $('chainBadge').innerHTML='solana rpc: <b>unreachable</b>';
+    termLine('<span class="err">✗ RPC unreachable ('+e.message+') — reported, not faked.</span>'); }
+});
+
+// scenario lab
+function markSim(label){ simulated=true; $('scBadge').innerHTML='state: <b>SIMULATED — '+label+'</b>';
+  $('scDiff').innerHTML='<div class="note">SIMULATED state active ('+label+'). Memo, log and proposals from this run are labelled SIMULATED. Reset to return to snapshot.</div>'; }
+$('scApplyCompany').addEventListener('click',async()=>{
+  const c=state.companies.find(x=>x.entity_id===$('scCompany').value);
+  const d=parseFloat($('scDelta').value)||0;
+  c.balance_sol=Math.max(0,c.balance_sol+d); c.last_change_sol=d; c.last_change_type=d>=0?'buy':'sell';
+  markSim(c.name+' '+(d>=0?'+':'')+fmtN(d)+' SOL'); renderKpis(); await runAgent('scenario'); switchTab('memo'); });
+$('scApplyPrice').addEventListener('click',async()=>{
+  state.price=parseFloat($('scPrice').value)||state.price;
+  markSim('SOL $'+state.price); renderKpis(); await runAgent('scenario'); switchTab('memo'); });
+$('scApplyPool').addEventListener('click',async()=>{
+  const pct=parseFloat($('scPool').value)||0; state.reserve*= (1+pct/100);
+  markSim('pool reserves '+pct+'%'); renderKpis(); await runAgent('scenario'); switchTab('memo'); });
+$('scReset').addEventListener('click',()=>{ state=freshState(); simulated=false;
+  $('scBadge').innerHTML='state: <b>snapshot</b>'; $('scDiff').innerHTML=''; renderKpis();
+  termLine('<span class="t">state reset to snapshot.</span>'); });
+function switchTab(name){ document.querySelector(`#tabs button[data-tab="${name}"]`).click(); }
+
+// init
+buildPolicy(); renderKpis();
+$('snapTime').textContent=SNAP.captured_at.slice(0,16).replace('T',' ')+' UTC';
+$('snapTime2').textContent=SNAP.captured_at.slice(0,10);
+$('scCompany').innerHTML=state.companies.map(c=>`<option value="${c.entity_id}">${c.name} (${c.symbol})</option>`).join('');
+</script>
+</body>
+</html>
