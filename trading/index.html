@@ -163,6 +163,12 @@ a{color:var(--blue)}
       </div>
     </div>
   </div>
+  <div class="card" style="margin-bottom:14px">
+    <h2>Band-touch history — what happened last time price got here?</h2>
+    <p class="muted" style="margin-top:0">Daily SOL closes, last 120 days (CoinGecko market chart, snapshot 2026-12-11). A <b>touch episode</b> starts the first day price closes at/above a disclosed break-even band after closing below it. Forward returns are descriptive history, not a forecast — the sample is tiny and we show its size.</p>
+    <div style="overflow-x:auto"><table id="bandHistory"></table></div>
+    <p class="small muted" id="bandHistoryNote"></p>
+  </div>
   <div class="card">
     <div id="bandChart"></div>
     <div style="overflow-x:auto"><table id="bandTable"></table></div>
@@ -361,6 +367,34 @@ function renderConc(){
 $('#sellPct').addEventListener('input',renderExitMath);
 
 /* ---- bands ---- */
+const PRICE_HISTORY=[[1786752000000, 75.3355], [1786838400000, 75.2798], [1786924800000, 74.5477], [1787011200000, 75.973], [1787097600000, 77.0019], [1787184000000, 85.3331], [1787270400000, 87.652], [1787356800000, 93.6938], [1787443200000, 93.8847], [1787529600000, 95.4076], [1787616000000, 98.8672], [1787702400000, 96.5763], [1787788800000, 102.0489], [1787875200000, 109.1773], [1787961600000, 104.1141], [1788048000000, 105.5939], [1788134400000, 101.6829], [1788220800000, 103.0107], [1788307200000, 99.9653], [1788393600000, 100.3906], [1788480000000, 103.9605], [1788566400000, 101.9291], [1788652800000, 103.1664], [1788739200000, 106.4901], [1788825600000, 103.7724], [1788912000000, 103.3601], [1788998400000, 101.5683], [1789084800000, 98.6313], [1789171200000, 102.3944], [1789257600000, 101.7524], [1789344000000, 99.326], [1789430400000, 102.5137], [1789516800000, 96.8735], [1789603200000, 98.5424], [1789689600000, 101.5691], [1789776000000, 112.7021], [1789862400000, 111.0153], [1789948800000, 111.1541], [1790035200000, 118.8722], [1790121600000, 118.5071], [1790208000000, 114.9854], [1790294400000, 117.0095], [1790380800000, 122.081], [1790467200000, 121.3788], [1790553600000, 121.9555], [1790640000000, 118.8202], [1790726400000, 119.0932], [1790812800000, 118.04], [1790899200000, 118.3818], [1790985600000, 118.5893], [1791072000000, 119.6016], [1791158400000, 121.516], [1791244800000, 120.7634], [1791331200000, 120.6806], [1791417600000, 116.2261], [1791504000000, 109.5077], [1791590400000, 109.0743], [1791676800000, 109.9998], [1791763200000, 111.2523], [1791849600000, 105.6365], [1791936000000, 106.7489], [1792022400000, 104.1938], [1792108800000, 105.3442], [1792195200000, 104.3166], [1792281600000, 103.3616], [1792368000000, 103.9996], [1792454400000, 104.9774], [1792540800000, 106.3859], [1792627200000, 106.9383], [1792713600000, 103.5398], [1792800000000, 102.7372], [1792886400000, 102.2658], [1792972800000, 101.2414], [1793059200000, 100.7546], [1793145600000, 101.1992], [1793232000000, 102.3169], [1793318400000, 95.4749], [1793404800000, 96.2533], [1793491200000, 95.4156], [1793577600000, 94.4785], [1793664000000, 91.8441], [1793750400000, 92.7818], [1793836800000, 95.5135], [1793923200000, 89.2317], [1794009600000, 90.0601], [1794096000000, 89.7018], [1794182400000, 86.4133], [1794268800000, 86.6039], [1794355200000, 83.2723], [1794441600000, 83.2429], [1794528000000, 81.6391], [1794614400000, 78.2566], [1794700800000, 70.2406], [1794787200000, 72.7094], [1794873600000, 71.5188], [1794960000000, 75.1246], [1795046400000, 73.5572], [1795132800000, 73.0684], [1795219200000, 68.7571], [1795305600000, 70.2034], [1795392000000, 70.6067], [1795478400000, 71.9943], [1795564800000, 69.6167], [1795651200000, 70.3804], [1795737600000, 70.9708], [1795824000000, 71.5854], [1795910400000, 70.4584], [1795996800000, 71.324], [1796083200000, 72.4762], [1796169600000, 72.4123], [1796256000000, 70.4565], [1796342400000, 68.7929], [1796428800000, 57.5391], [1796515200000, 56.5745], [1796601600000, 61.1489], [1796688000000, 59.1642], [1796774400000, 59.6857], [1796860800000, 62.3621], [1796947200000, 57.9544], [1796999850000, 56.4452]]; // [epoch_ms, close] CoinGecko market_chart snapshot 2026-12-11, same capture as suite
+function bandTouchStats(history,entry){
+  const prices=history.map(x=>x[1]);
+  const eps=[];
+  for(let i=0;i<prices.length;i++){ if(prices[i]>=entry&&(i===0||prices[i-1]<entry)) eps.push(i); }
+  const fwd=h=>eps.filter(i=>i+h<prices.length).map(i=>(prices[i+h]/prices[i]-1)*100);
+  const daysAbove=prices.filter(p=>p>=entry).length;
+  return {episodes:eps.map(i=>({date:new Date(history[i][0]).toISOString().slice(0,10),price:prices[i]})),
+    daysAbove,fwd7:fwd(7),fwd14:fwd(14),fwd30:fwd(30)};
+}
+function sizingCore(port,risk,stop,conv,score,price){
+  const haircut=1-score/200, convMult=0.5+conv/10;
+  const riskUsd=port*risk/100;
+  const raw=stop>0?riskUsd/(stop/100):0;
+  const capped=Math.min(raw,port*0.5);
+  const size=capped*haircut*convMult;
+  return {haircut,convMult,riskUsd,size,sol:price?size/price:0};
+}
+function renderBandHistory(){
+  const rows=disclosed().map(c=>{const s=bandTouchStats(PRICE_HISTORY,c.entry);
+    const fmtR=a=>a.length?a.map(v=>(v>=0?'+':'')+v.toFixed(1)+'%').join(', '):'—';
+    return `<tr><td><b>${c.name}</b><br><span class="muted small">${c.symbol}</span></td><td class="num">$${fmtN(c.entry)}</td>
+    <td class="num">${s.daysAbove}</td><td>${s.episodes.length?s.episodes.map(e=>e.date+' ($'+fmtN(e.price)+')').join('<br>'):'never touched in window'}</td>
+    <td class="num">${fmtR(s.fwd7)}</td><td class="num">${fmtR(s.fwd14)}</td><td class="num">${fmtR(s.fwd30)}</td></tr>`}).join('');
+  $('#bandHistory').innerHTML='<tr><th>Company</th><th class="num">Break-even</th><th class="num">Days at/above</th><th>Touch episodes</th><th class="num">+7d</th><th class="num">+14d</th><th class="num">+30d</th></tr>'+rows;
+  const total=disclosed().reduce((a,c)=>a+bandTouchStats(PRICE_HISTORY,c.entry).episodes.length,0);
+  $('#bandHistoryNote').textContent='Only '+total+' touch episodes across all 8 bands in 120 days — price never reached the upper six bands. Every episode was lower 30 days later, but n='+total+' is anecdote, not evidence of resistance. The bands matter as trapped-supply levels, not as a backtested signal.';
+}
 function renderBands(){
   const sim=+$('#simPrice').value;$('#simPriceVal').textContent='$'+sim;
   const d=disclosed(),maxP=400;
@@ -372,7 +406,7 @@ function renderBands(){
     <div class="mark" style="left:${S.price/maxP*100}%"></div><div class="sim" style="left:${sim/maxP*100}%"></div></div></div>`}).join('');
   $('#bandTable').innerHTML='<tr><th>Company</th><th class="num">Break-even</th><th class="num">vs spot</th><th class="num">Holdings</th><th class="num">Entry value</th><th class="num">Value at sim price</th><th>Status at sim</th></tr>'+
     d.map(c=>`<tr><td><b>${c.name}</b><br><span class="muted small">${c.symbol}</span></td><td class="num">$${fmtN(c.entry)}</td><td class="num">${((c.entry/S.price-1)*100).toFixed(0)}%</td><td class="num">${fmtSol(c.total_holdings)}</td><td class="num">${fmtM(c.total_entry_value_usd)}</td><td class="num">${fmtM(c.total_holdings*sim)}</td><td>${sim>=c.entry?'<span class="pill green">unlocked</span>':'<span class="pill grey">trapped</span>'}</td></tr>`).join('');
-  renderUnlockMath();
+  renderUnlockMath();renderBandHistory();
 }
 function renderUnlockMath(){
   const sim=+$('#simPrice').value,pct=+$('#unlockSell').value;$('#unlockSellVal').textContent=pct+'%';
@@ -431,13 +465,7 @@ $('#sizePresets').addEventListener('click',e=>{const b=e.target.closest('button[
 function sizingCalc(){
   const port=+$('#szPortfolio').value||0,risk=+$('#szRisk').value,stop=+$('#szStop').value,conv=+$('#szConv').value;
   const score=overhangScore().total;
-  const haircut=1-score/200;               // score 0→1.0, 100→0.5
-  const convMult=0.5+conv/10;              // conviction 0→0.5, 10→1.5
-  const riskUsd=port*risk/100;
-  const raw=stop>0?riskUsd/(stop/100):0;
-  const capped=Math.min(raw,port*0.5);
-  const size=capped*haircut*convMult;
-  return {port,risk,stop,conv,score,haircut,convMult,riskUsd,size,sol:S.price?size/S.price:0};
+  return {port,risk,stop,conv,score,...sizingCore(port,risk,stop,conv,score,S.price)};
 }
 function renderSizing(){
   const z=sizingCalc();
