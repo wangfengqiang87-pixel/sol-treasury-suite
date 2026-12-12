@@ -203,7 +203,7 @@ footer{color:var(--muted);font-size:13px;margin-top:26px;text-align:center}
   <div class="grid2">
     <div class="card">
       <h3>Break-even alerts</h3>
-      <p class="hint">Set the price levels you care about. <b>Honest label:</b> this demo simulates alerts locally in your browser — no real push notifications are sent. Drag the simulator to see exactly when each alert would fire.</p>
+      <p class="hint">Set the price levels you care about. <b>Real check on open:</b> Buddy compares your alerts with the live SOL price when this page loads and every 60 seconds while it stays open. Optional browser notifications fire once per alert per day. No server, no account — closing the page pauses the watch. The simulator below is separate practice.</p>
       <label class="f" for="alertPrice">Alert me when SOL reaches (USD)</label>
       <div class="row">
         <input type="number" id="alertPrice" min="0" step="any" style="flex:1" placeholder="e.g. 140">
@@ -215,6 +215,7 @@ footer{color:var(--muted);font-size:13px;margin-top:26px;text-align:center}
         <button class="chip preset-alert" data-kind="half">Halfway back</button>
         <button class="chip preset-alert" data-kind="double">2× from here</button>
       </div>
+      <div class="row" style="margin-top:12px"><button class="chip" id="btnNotify">Enable browser notifications</button><span class="hint" id="liveAlertNote"></span></div>
       <div class="msg" id="alertMsg"></div>
       <div id="alertList" style="margin-top:10px"></div>
     </div>
@@ -482,11 +483,12 @@ function saveAlerts(){ localStorage.setItem("beb_alerts",JSON.stringify(state.al
 function renderAlerts(){
   $("simPriceLab").textContent=fmt$(state.sim,0);
   const list=$("alertList");
-  if(!state.alerts.length){ list.innerHTML=`<p style="color:var(--muted)">No alerts yet — add your break-even above and Buddy will watch it (in simulation).</p>`; }
+  if(!state.alerts.length){ list.innerHTML=`<p style="color:var(--muted)">No alerts yet — add your break-even above and Buddy will check it against the live price.</p>`; }
   else list.innerHTML=state.alerts.map((p,i)=>{
     const hit=state.sim>=p;
+    const liveHit=state.price>=p;
     return `<div class="alertrow"><div><b>${fmt$(p,2)}</b> <span style="color:var(--muted)">${p===state.buy?"· your break-even":p===TREASURY_AVG?"· treasury average":""}</span></div>
-    <div class="row"><span class="pill ${hit?"hit":"wait"}">${hit?"🔔 would fire":"waiting · "+fmtPct((p/state.sim-1)*100,0)+" away"}</span>
+    <div class="row"><span class="pill ${liveHit?"hit":"wait"}">${liveHit?"🔔 reached at live "+fmt$(state.price,2):"live "+fmtPct((p/state.price-1)*100,0)+" away"}</span><span class="pill ${hit?"hit":"wait"}">${hit?"sim: would fire":"sim: waiting"}</span>
     <button class="chip" data-del="${i}" aria-label="Delete alert">✕</button></div></div>`;
   }).join("");
   list.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
@@ -505,7 +507,7 @@ function addAlert(p){
   if(!p||p<=0){ msg.className="msg err"; msg.textContent="Enter a price above $0."; return; }
   if(state.alerts.some(a=>Math.abs(a-p)<0.01)){ msg.className="msg err"; msg.textContent=`You already have an alert at ${fmt$(p,2)}.`; return; }
   state.alerts.push(Math.round(p*100)/100); state.alerts.sort((a,b)=>a-b); saveAlerts(); renderAlerts();
-  msg.className="msg ok"; msg.textContent=`Alert set at ${fmt$(p,2)} (simulated locally in this demo).`;
+  msg.className="msg ok"; msg.textContent=`Alert set at ${fmt$(p,2)} — checked against the live price on open and every 60s while this page is open.`;
 }
 $("btnAddAlert").addEventListener("click",()=>addAlert(parseFloat($("alertPrice").value)));
 document.querySelectorAll(".preset-alert").forEach(ch=>ch.addEventListener("click",()=>{
@@ -585,15 +587,39 @@ $("btnTweet").addEventListener("click",()=>{
 /* ---------- live price + init ---------- */
 const snapDay=SNAP.captured_at.slice(0,10);
 ["snapDate1","snapDate2","snapDate3"].forEach(id=>$(id).textContent=snapDay);
-renderAll(); drawCard();
-fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true")
+function checkLiveAlerts(source){
+  const reached=state.alerts.filter(p=>state.price>=p);
+  const note=$("liveAlertNote");
+  if(note) note.textContent=reached.length?`🔔 ${reached.length} alert(s) reached at live ${fmt$(state.price,2)} (${source})`:`Live check (${source}): no alert reached at ${fmt$(state.price,2)}`;
+  if(reached.length && "Notification" in window && Notification.permission==="granted"){
+    const today=new Date().toISOString().slice(0,10);
+    const sent=JSON.parse(localStorage.getItem("beb_notified")||"{}");
+    reached.forEach(p=>{ const k=p+"@"+today;
+      if(!sent[k]){ new Notification("Break-Even Buddy",{body:`SOL reached your ${fmt$(p,2)} alert — live ${fmt$(state.price,2)}.`}); sent[k]=1; }});
+    localStorage.setItem("beb_notified",JSON.stringify(sent));
+  }
+  return reached;
+}
+$("btnNotify").addEventListener("click",async()=>{
+  if(!("Notification" in window)){ toast("This browser has no Notification API"); return; }
+  const perm=await Notification.requestPermission();
+  toast(perm==="granted"?"Notifications on — once per alert per day":"Notifications not enabled");
+  if(perm==="granted") checkLiveAlerts("permission granted");
+});
+function refreshLivePrice(source){
+  return fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true")
   .then(r=>r.json()).then(j=>{
     if(j&&j.solana&&j.solana.usd){ state.price=j.solana.usd; state.change24=j.solana.usd_24h_change; state.live=true;
       $("liveDot").classList.add("live");
       $("liveBadge").textContent=`Live SOL ${fmt$(state.price,2)} · treasury snapshot ${snapDay}`;
-      renderAll(); drawCard();
+      renderAll(); drawCard(); checkLiveAlerts(source);
     } else throw new Error("no price");
-  }).catch(()=>{ $("liveBadge").textContent=`Snapshot data · ${snapDay} (live price unreachable)`; });
+  }).catch(()=>{ $("liveBadge").textContent=`Snapshot data · ${snapDay} (live price unreachable)`;
+    checkLiveAlerts("snapshot price"); });
+}
+renderAll(); drawCard();
+refreshLivePrice("page open");
+setInterval(()=>refreshLivePrice("60s watch"),60000);
 </script>
 </body>
 </html>
