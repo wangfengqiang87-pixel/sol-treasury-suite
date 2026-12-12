@@ -18,10 +18,10 @@ undisclosed — never reconstructed.
 
 | Folder | Entry | Track | What it is | Live demo |
 |---|---|---|---|---|
-| [`atlas/`](atlas/) | **SOL Treasury Risk Atlas** | Analytics, Data & Media | Insight dashboard: dual headline (−67% disclosed-cost P/L, 18.5× exit coverage), 133 disclosed purchases, stress test, wallet exposure ranking, share card + X thread | `TODO: https://<user>.github.io/<repo>/atlas/` |
-| [`trading/`](trading/) | **Treasury Overhang Desk** | Trading & Financial Markets | Trader's desk: break-even resistance bands ($109–$220), mNAV discount desk, overhang-aware position sizing, paper decision log | `TODO: https://<user>.github.io/<repo>/trading/` |
-| [`consumer/`](consumer/) | **Break-Even Buddy** | Consumer Apps | Personal companion: your break-even distance vs. the corporate treasuries, plain-language weekly wallet digest, alert simulation, share card | `TODO: https://<user>.github.io/<repo>/consumer/` |
-| [`agents/`](agents/) | **DAT Watch Agent** | AI Agents | Autonomous policy monitor over all 22 treasuries: rule engine → provenance-labelled action memo → unsigned Squads proposal drafts | `TODO: https://<user>.github.io/<repo>/agents/` |
+| [`atlas/`](atlas/) | **SOL Treasury Risk Atlas** | Analytics, Data & Media | Insight dashboard: dual headline (−67% disclosed-cost P/L, 18.5× exit coverage), 133 disclosed purchases, stress test, wallet exposure ranking, share card + X thread | [Live demo](https://wangfengqiang87-pixel.github.io/sol-treasury-suite/atlas/) |
+| [`trading/`](trading/) | **Treasury Overhang Desk** | Trading & Financial Markets | Trader's desk: break-even resistance bands ($109–$220), mNAV discount desk, overhang-aware position sizing, paper decision log | [Live demo](https://wangfengqiang87-pixel.github.io/sol-treasury-suite/trading/) |
+| [`consumer/`](consumer/) | **Break-Even Buddy** | Consumer Apps | Personal companion: your break-even distance vs. the corporate treasuries, plain-language weekly wallet digest, alert simulation, share card | [Live demo](https://wangfengqiang87-pixel.github.io/sol-treasury-suite/consumer/) |
+| [`agents/`](agents/) | **DAT Watch Agent** | AI Agents | Autonomous policy monitor over all 22 treasuries: rule engine → provenance-labelled action memo → unsigned Squads proposal drafts | [Live demo](https://wangfengqiang87-pixel.github.io/sol-treasury-suite/agents/) |
 
 Each folder is a self-contained static site (single `index.html`, zero build
 step) with its own README containing the required "How CoinGecko API is used"

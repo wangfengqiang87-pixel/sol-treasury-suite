@@ -6,7 +6,7 @@ SOL ~$56.45; 22 treasuries, 18.82M SOL, ~$1.06B, 3.17% of supply, top-3 ~72%;
 weighted disclosed entry ~$171, break-even ~+202%; 133 disclosed purchases,
 estimated weighted buy-date price ~$193, Sep 2025 ≈ 44% of disclosed buying;
 exit coverage 18.5× ($1.06B vs ~$57.4M top-15 SOL DEX pool reserves).
-Replace `TODO` links after go-live. Videos are hosted separately (not in repo).
+All links below are final: live demos on GitHub Pages, source in this repo, demo videos under `videos/` (also served via Pages).
 
 ---
 
@@ -67,9 +67,9 @@ Analyst API (build-time snapshot + live public endpoints), Solana JSON-RPC,
 optional Cloudflare Worker proxy, GitHub Pages.
 
 **Links:**
-- Live demo: TODO https://<user>.github.io/<repo>/atlas/
-- GitHub: TODO https://github.com/<user>/<repo> (folder `atlas/`)
-- Video (≤3 min): TODO
+- Live demo: https://wangfengqiang87-pixel.github.io/sol-treasury-suite/atlas/
+- GitHub: https://github.com/wangfengqiang87-pixel/sol-treasury-suite/tree/main/atlas
+- Video (≤3 min): https://wangfengqiang87-pixel.github.io/sol-treasury-suite/videos/atlas-demo.mp4
 
 ---
 
@@ -114,9 +114,9 @@ suggested position size; Solscan deep links. No signing, no transfers.
 snapshot + live public endpoints, Solana JSON-RPC, GitHub Pages.
 
 **Links:**
-- Live demo: TODO https://<user>.github.io/<repo>/trading/
-- GitHub: TODO https://github.com/<user>/<repo> (folder `trading/`)
-- Video (≤3 min): TODO
+- Live demo: https://wangfengqiang87-pixel.github.io/sol-treasury-suite/trading/
+- GitHub: https://github.com/wangfengqiang87-pixel/sol-treasury-suite/tree/main/trading
+- Video (≤3 min): https://wangfengqiang87-pixel.github.io/sol-treasury-suite/videos/trading-demo.mp4
 
 ---
 
@@ -159,9 +159,9 @@ No signing, no transfers, no seed phrases.
 snapshot + live public endpoints, Solana JSON-RPC, GitHub Pages.
 
 **Links:**
-- Live demo: TODO https://<user>.github.io/<repo>/consumer/
-- GitHub: TODO https://github.com/<user>/<repo> (folder `consumer/`)
-- Video (≤3 min): TODO
+- Live demo: https://wangfengqiang87-pixel.github.io/sol-treasury-suite/consumer/
+- GitHub: https://github.com/wangfengqiang87-pixel/sol-treasury-suite/tree/main/consumer
+- Video (≤3 min): https://wangfengqiang87-pixel.github.io/sol-treasury-suite/videos/consumer-demo.mp4
 
 ---
 
@@ -206,6 +206,6 @@ engine, CoinGecko Analyst API snapshot + live public endpoints, Solana
 JSON-RPC, GitHub Pages.
 
 **Links:**
-- Live demo: TODO https://<user>.github.io/<repo>/agents/
-- GitHub: TODO https://github.com/<user>/<repo> (folder `agents/`)
-- Video (≤3 min): TODO
+- Live demo: https://wangfengqiang87-pixel.github.io/sol-treasury-suite/agents/
+- GitHub: https://github.com/wangfengqiang87-pixel/sol-treasury-suite/tree/main/agents
+- Video (≤3 min): https://wangfengqiang87-pixel.github.io/sol-treasury-suite/videos/agents-demo.mp4
