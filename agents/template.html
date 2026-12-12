@@ -112,6 +112,7 @@ the companies involved, and the exact endpoint + formula behind every number.</p
 <h2 style="font-family:var(--mono);font-size:17px;margin-top:0">Run log</h2>
 <p style="color:var(--muted)">Every run is recorded: policy, checks performed, triggered vs clear, timestamps.
 Export it — the log is the audit trail.</p>
+<div id="dailyDiff"><p style="color:var(--muted)">Daily autonomous check: loading run history…</p></div>
 <div id="logOut"><p style="color:var(--muted)">No runs recorded yet.</p></div>
 <div class="row"><button class="btn alt small" id="logDl" disabled>⬇ Export run log (JSON)</button>
 <button class="btn alt small" id="logClear">Clear log</button></div>
@@ -397,8 +398,32 @@ $('scReset').addEventListener('click',()=>{ state=freshState(); simulated=false;
   termLine('<span class="t">state reset to snapshot.</span>'); });
 function switchTab(name){ document.querySelector(`#tabs button[data-tab="${name}"]`).click(); }
 
+async function renderDailyDiff(){
+  const el=$('dailyDiff');
+  try{
+    const r=await fetch('runs/latest-diff.json'); if(!r.ok) throw new Error(r.status);
+    const d=await r.json();
+    const ch=d.holdings_changes.length? d.holdings_changes.map(c=>
+      `<tr><td>${c.name}</td><td>${fmtN(c.prev_sol)}</td><td>${fmtN(c.curr_sol)}</td><td>${c.delta_sol>=0?'+':''}${fmtN(c.delta_sol)} SOL</td></tr>`).join('')
+      : '<tr><td colspan="4">No holding changes since last check.</td></tr>';
+    el.innerHTML=`<h3 style="font-family:var(--mono)">Last check vs this check (autonomous daily diff)</h3>
+    <p style="color:var(--muted)">${d.prev_captured_at.slice(0,10)} → ${d.curr_captured_at.slice(0,10)} ·
+    SOL $${d.price.prev_usd.toFixed(2)} → $${d.price.curr_usd.toFixed(2)} (${d.price.delta_pct>=0?'+':''}${d.price.delta_pct.toFixed(2)}%) ·
+    exit coverage ${d.exit_coverage_x.prev?d.exit_coverage_x.prev.toFixed(1)+'×':'—'} → ${d.exit_coverage_x.curr?d.exit_coverage_x.curr.toFixed(1)+'×':'—'}
+    ${d.new_companies.length?'· new: '+d.new_companies.join(', '):''}${d.removed_companies.length?'· removed: '+d.removed_companies.join(', '):''}</p>
+    <table><tr><th>Company</th><th>Last check (SOL)</th><th>This check (SOL)</th><th>Change</th></tr>${ch}</table>
+    <p style="color:var(--muted)">Policy triggers that would fire: ${d.policy_triggers_would_fire.length?d.policy_triggers_would_fire.map(t=>t.detail).join(' · '):'none'}.
+    Scheduled snapshot + diff only — no trading, no signing. Run history in <code>agents/runs/</code> is a SHA-256 hash-chained audit trail
+    (this run <code>${(d.curr_entry_hash||'').slice(0,16)}…</code> commits to the previous run; editing an old run breaks the chain — verify with <code>python agents/snapshot.py --verify</code>); date gaps stay visible.</p>`;
+  }catch(e){
+    el.innerHTML=`<h3 style="font-family:var(--mono)">Last check vs this check (autonomous daily diff)</h3>
+    <p style="color:var(--muted)">Seed run recorded 2026-12-11 (build-time snapshot, in <code>agents/runs/</code>).
+    First scheduled daily diff has not landed yet — this panel is in demo state until
+    <code>runs/latest-diff.json</code> exists. Nothing is backfilled or faked.</p>`;
+  }
+}
 // init
-buildPolicy(); renderKpis();
+buildPolicy(); renderKpis(); renderDailyDiff();
 $('snapTime').textContent=SNAP.captured_at.slice(0,16).replace('T',' ')+' UTC';
 $('snapTime2').textContent=SNAP.captured_at.slice(0,10);
 $('scCompany').innerHTML=state.companies.map(c=>`<option value="${c.entity_id}">${c.name} (${c.symbol})</option>`).join('');
