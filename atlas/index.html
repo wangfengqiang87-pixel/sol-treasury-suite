@@ -144,10 +144,11 @@ footer{margin-top:26px;font-size:13px;color:#6f6350;line-height:1.65}
 <section class="panel" id="panel-exposure">
  <div class="grid2">
   <div class="card"><h2>Your exposure vs the treasuries</h2>
-   <p class="muted">Read-only. Connect Phantom or paste any Solana address — we read the native SOL balance via Solana RPC. No signing, no transfers, never a seed phrase.</p>
+   <p class="muted">Read-only balance via Solana RPC — no transfers, never a seed phrase. Optional: sign a plain-text message to save this address as your local watchlist (signature stays in your browser, nothing is sent or spent).</p>
    <div class="controls">
-    <button class="btn blue" id="phantomBtn">Connect Phantom (read-only)</button>
+    <button class="btn blue" id="phantomBtn">Connect Phantom (read-only)</button> <button class="btn ghost" id="watchBtn">Save watchlist (sign message)</button>
    </div>
+    <div id="watchOut"></div>
    <div class="controls">
     <input type="search" id="addrInput" placeholder="Paste a Solana address…" style="flex:1;min-width:240px">
     <button class="btn" id="addrBtn">Read balance</button>
@@ -201,6 +202,11 @@ footer{margin-top:26px;font-size:13px;color:#6f6350;line-height:1.65}
    <canvas id="shareCanvas" width="1200" height="675" style="width:100%;border-radius:16px;border:1px solid #e9e0cd"></canvas>
    <div class="controls"><button class="btn blue" id="dlCardBtn">Download PNG</button><a class="btn" id="tweetBtn" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener" style="text-decoration:none">Post on X ↗</a><button class="btn ghost" id="copyPostBtn">Copy post text</button><button class="btn ghost" id="copyThreadBtn">Copy thread</button></div>
    <p class="muted">“Post on X” opens a pre-filled draft (Tweet Intent) — nothing is posted until you press Post there. Attach the downloaded PNG for the full card.</p>
+    <h2 style="margin-top:18px">Embed widget</h2>
+    <p class="muted">A standalone dual-number card (<code>embed.html</code>) for blogs and dashboards. Snapshot-dated, attribution included, links back to the full atlas.</p>
+    <iframe src="embed.html" title="SOL Treasury Risk Atlas embed" width="100%" height="190" style="border:1px solid #e9e0cd;border-radius:16px" loading="lazy"></iframe>
+    <div class="controls"><button class="btn ghost" id="copyEmbedBtn">Copy embed code</button></div>
+    <textarea id="embedCode" readonly rows="3" style="width:100%;font-family:monospace;font-size:12px"></textarea>
   </div>
   <div class="card"><h2>Post text</h2><p class="muted" id="postText" style="white-space:pre-line"></p>
    <h2 style="margin-top:18px">X thread (4 posts)</h2><p class="muted">Generated from the same numbers — every figure traces to a CoinGecko endpoint (see Methodology). Character counts include the numbering.</p>
@@ -450,6 +456,8 @@ function renderShare(h){
  ].filter(Boolean);
  $('threadText').innerHTML=thread.map((t,i)=>`<div style="padding:10px 0;border-bottom:1px solid #f0e8d8"><span class="chip blue">${i+1}/${thread.length}</span> <span class="muted">${(t.length+String(i+1).length+String(thread.length).length+2)}/280</span><p class="muted" style="white-space:pre-line;margin:6px 0 0">${t}</p></div>`).join('');
  window.__thread=thread.map((t,i)=>`${i+1}/${thread.length} ${t}`).join('\n\n');
+ const embedUrl=new URL('embed.html',location.href).href;
+ $('embedCode').value='<iframe src="'+embedUrl+'" width="640" height="190" style="border:0;border-radius:16px" loading="lazy" title="SOL Treasury Risk Atlas"></iframe>';
  const cv=$('shareCanvas'),x=cv.getContext('2d');
  x.fillStyle='#171410';x.fillRect(0,0,1200,675);
  const g=x.createRadialGradient(1050,80,40,1050,80,420);g.addColorStop(0,'#7ee2b899');g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,1200,675);
@@ -506,9 +514,28 @@ $('addrBtn').onclick=()=>readBalance($('addrInput').value.trim());
 $('phantomBtn').onclick=async()=>{
  const ph=window.solana;
  if(!ph||!ph.isPhantom){toast('Phantom not detected in this browser — paste an address instead');return}
- try{const res=await ph.connect({onlyIfTrusted:false});$('addrInput').value=res.publicKey.toString();readBalance(res.publicKey.toString())}
+ try{const res=await ph.connect({onlyIfTrusted:false});S.phantomPub=res.publicKey.toString();$('addrInput').value=S.phantomPub;readBalance(S.phantomPub)}
  catch(e){toast('Phantom connection declined')}
 };
+function renderWatch(){
+ try{const w=JSON.parse(localStorage.getItem('atlas_watchlist')||'null');
+  $('watchOut').innerHTML=w?'<p><span class="chip green">Watchlist saved</span> <b>'+w.address.slice(0,4)+'…'+w.address.slice(-4)+'</b> · signed '+w.signed_at.slice(0,10)+' · stored locally only</p>':'';
+ }catch(e){$('watchOut').innerHTML=''}
+}
+$('watchBtn').onclick=async()=>{
+ const ph=window.solana;
+ if(!ph||!ph.isPhantom){toast('Phantom not detected — watchlist signing needs Phantom');return}
+ try{
+  if(!S.phantomPub){const res=await ph.connect({onlyIfTrusted:false});S.phantomPub=res.publicKey.toString();$('addrInput').value=S.phantomPub}
+  const msg='SOL Treasury Risk Atlas watchlist\nAddress: '+S.phantomPub+'\nDate: '+new Date().toISOString().slice(0,10)+'\nSigning proves ownership only. No transaction, no transfer.';
+  const signed=await ph.signMessage(new TextEncoder().encode(msg),'utf8');
+  const sig=btoa(String.fromCharCode(...signed.signature));
+  localStorage.setItem('atlas_watchlist',JSON.stringify({address:S.phantomPub,signed_at:new Date().toISOString(),signature_b64:sig}));
+  renderWatch();toast('Watchlist saved locally');
+ }catch(e){toast('Signing declined — nothing saved')}
+};
+renderWatch();
+$('copyEmbedBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('embedCode').value);toast('Embed code copied')}catch(e){$('embedCode').select();toast('Select and copy the embed code')}};
 $('dlCardBtn').onclick=()=>{const a=document.createElement('a');a.href=$('shareCanvas').toDataURL('image/png');a.download='sol-treasury-risk-atlas.png';a.click();toast('Share card downloaded')};
 $('copyPostBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('postText').textContent);toast('Post text copied')}catch(e){toast('Clipboard blocked — select the text manually')}};
 $('copyThreadBtn').onclick=async()=>{try{await navigator.clipboard.writeText(window.__thread||'');toast('Thread copied — paste each post in order')}catch(e){toast('Clipboard blocked — copy from the thread list manually')}};
