@@ -1,0 +1,20 @@
+# DRAFT — move to .github/workflows/daily-diff.yml on push day only.
+name: DAT Watch daily diff
+on:
+  schedule: [{ cron: "30 0 * * *" }]
+  workflow_dispatch: {}
+permissions: { contents: write }
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python agents/snapshot.py
+      - run: |
+          git config user.name "dat-watch-agent"
+          git config user.email "actions@github.com"
+          git add agents/runs/
+          git diff --cached --quiet || git commit -m "Daily treasury snapshot + diff"
+          git push
