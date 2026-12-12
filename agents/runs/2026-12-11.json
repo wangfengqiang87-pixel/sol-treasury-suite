@@ -1,0 +1,194 @@
+{
+ "captured_at": "2026-12-11T14:38:53.109666+00:00",
+ "price_usd": 56.45,
+ "companies": [
+  {
+   "name": "Forward Industries",
+   "symbol": "FWDI.US",
+   "entity_id": "forward-industries",
+   "balance_sol": 8727694.0,
+   "entry_usd": 220.27,
+   "entry_source": "analyst-snapshot"
+  },
+  {
+   "name": "DeFi Development Corp.",
+   "symbol": "DFDV.US",
+   "entity_id": "defi-dev",
+   "balance_sol": 2600948.0,
+   "entry_usd": 157.45,
+   "entry_source": "analyst-snapshot"
+  },
+  {
+   "name": "Upexi",
+   "symbol": "UPXI.US",
+   "entity_id": "upexi",
+   "balance_sol": 2173204.0,
+   "entry_usd": 144.4,
+   "entry_source": "analyst-snapshot"
+  },
+  {
+   "name": "Solana Company",
+   "symbol": "HSDT.US",
+   "entity_id": "solana-company",
+   "balance_sol": 2064717.0,
+   "entry_usd": 231.0,
+   "entry_source": "analyst-snapshot"
+  },
+  {
+   "name": "Galaxy Digital Holdings Ltd",
+   "symbol": "GLXY.US",
+   "entity_id": "galaxy-digital-holdings-ltd",
+   "balance_sol": 760835.0,
+   "entry_usd": 150.81,
+   "entry_source": "analyst-snapshot"
+  },
+  {
+   "name": "Yueda Digital Holding",
+   "symbol": "YDKG.US",
+   "entity_id": "yueda-digital-holding",
+   "balance_sol": 749965.0,
+   "entry_usd": null,
+   "entry_source": null
+  },
+  {
+   "name": "SOL Strategies",
+   "symbol": "HODL.CN",
+   "entity_id": "sol-strategies",
+   "balance_sol": 533040.0,
+   "entry_usd": 172.66,
+   "entry_source": "analyst-snapshot"
+  },
+  {
+   "name": "Phoenix Group PLC",
+   "symbol": "PHX.AD",
+   "entity_id": "phoenix-group-plc",
+   "balance_sol": 508074.0,
+   "entry_usd": null,
+   "entry_source": null
+  },
+  {
+   "name": "BitGo Holdings",
+   "symbol": "BTGO.US",
+   "entity_id": "bitgo-holdings",
+   "balance_sol": 318375.0,
+   "entry_usd": 109.41,
+   "entry_source": "analyst-snapshot"
+  },
+  {
+   "name": "DeFi Technologies",
+   "symbol": "DEFI.NE",
+   "entity_id": "defi-technologies",
+   "balance_sol": 61000.0,
+   "entry_usd": null,
+   "entry_source": null
+  },
+  {
+   "name": "KIDZ AI Inc (formerly Classover Holdings)",
+   "symbol": "KIDZ.US",
+   "entity_id": "classover-holdings",
+   "balance_sol": 57793.0,
+   "entry_usd": 162.24,
+   "entry_source": "analyst-snapshot"
+  },
+  {
+   "name": "WIZE Inc (formerly Mobcast Holdings Inc.)",
+   "symbol": "3664.T",
+   "entity_id": "mobcast-holdings-inc",
+   "balance_sol": 50811.67,
+   "entry_usd": 114.07,
+   "entry_source": "analyst-snapshot"
+  },
+  {
+   "name": "SOLAI Limited (formerly BIT Mining)",
+   "symbol": "SLAI.US",
+   "entity_id": "bit-mining",
+   "balance_sol": 44412.0,
+   "entry_usd": 179.84,
+   "entry_source": "analyst-snapshot"
+  },
+  {
+   "name": "Torrent Capital",
+   "symbol": "TORR.V",
+   "entity_id": "torrent-capital",
+   "balance_sol": 40039.0,
+   "entry_usd": 161.94,
+   "entry_source": "analyst-snapshot"
+  },
+  {
+   "name": "Neptune Digital Assets",
+   "symbol": "NDA.V",
+   "entity_id": "neptune-digital-assets",
+   "balance_sol": 33312.0,
+   "entry_usd": null,
+   "entry_source": null
+  },
+  {
+   "name": "Exodus Movement",
+   "symbol": "EXOD.US",
+   "entity_id": "exodus-movement",
+   "balance_sol": 20673.0,
+   "entry_usd": null,
+   "entry_source": null
+  },
+  {
+   "name": "DigitalX",
+   "symbol": "DCC.AX",
+   "entity_id": "digitalx",
+   "balance_sol": 20423.0,
+   "entry_usd": null,
+   "entry_source": null
+  },
+  {
+   "name": "Linekong Interactive Group Co., Ltd",
+   "symbol": "8267.HK",
+   "entity_id": "linekong-interactive-group-co-ltd",
+   "balance_sol": 18205.0,
+   "entry_usd": 165.0,
+   "entry_source": "analyst-snapshot"
+  },
+  {
+   "name": "The Brooker Group",
+   "symbol": "BTC.BK",
+   "entity_id": "the-brooker-group",
+   "balance_sol": 14706.0,
+   "entry_usd": null,
+   "entry_source": null
+  },
+  {
+   "name": "DevvStream",
+   "symbol": "DEVS",
+   "entity_id": "devvstream",
+   "balance_sol": 12127.64,
+   "entry_usd": null,
+   "entry_source": null
+  },
+  {
+   "name": "Lion Group Holding",
+   "symbol": "LGHL.US",
+   "entity_id": "lion-group-holding",
+   "balance_sol": 10820.0,
+   "entry_usd": null,
+   "entry_source": null
+  },
+  {
+   "name": "Pioneer AI Foundry Inc",
+   "symbol": "JPEG.NE",
+   "entity_id": "pioneer-ai-foundry-inc",
+   "balance_sol": 1321.0700000000002,
+   "entry_usd": null,
+   "entry_source": null
+  }
+ ],
+ "totals": {
+  "company_count": 22,
+  "total_sol": 18822495.38,
+  "treasury_value_usd": 1062529864.201,
+  "dex_reserve_usd_top15_carried": 57386165.965900004,
+  "exit_coverage_x": 18.515435668456686
+ },
+ "sources": [
+  "build-time analyst snapshot (seed run)"
+ ],
+ "prev_run_hash": null,
+ "entry_hash": "afa873ef881459c1f73ae0ed6ac0a98e9067e57c0056a8cd93ba0e85434a16ef"
+}
