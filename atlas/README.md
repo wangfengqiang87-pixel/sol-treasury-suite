@@ -5,7 +5,7 @@ exit is 18.5× too small.** Public companies hold ~18.8M SOL (~$1.06B) on
 their balance sheets; three of them control ~72% of it. Only 8 of the 22
 report what they paid, and scoped to those 8, aggregate P/L is −67%
 ($936M reported entry → ~$310M now). Meanwhile treasury SOL is worth
-**18.5× the combined reserve of the top-15 SOL DEX pools** (~$56.4M) —
+**18.5× the combined reserve of the top-15 SOL DEX pools** (~$57.4M) —
 selling just 5% would roughly drain on-chain liquidity (CEX excluded).
 This dashboard turns CoinGecko's public-treasury data into that story:
 concentration, disclosed cost basis, breakeven order, a price stress test,
@@ -89,7 +89,7 @@ that day's SOL close (our estimate — transaction value is usually reported
 as 0, and disclosure dates may lag trades) gives a weighted buy-date price
 of ~$193. September 2025 alone accounts for ~44% of all disclosed buying.
 Treasury SOL value is 18.5× the combined reserve of the top-15 SOL DEX
-pools ($1.06B vs ~$56.4M; ~10.6 days of those pools' 24h volume).
+pools ($1.06B vs ~$57.4M; ~10.6 days of those pools' 24h volume).
 
 **Optional live proxy:** `proxy/worker.js` is a Cloudflare Worker that
 allowlists the read-only endpoints above and holds the key as a Worker
