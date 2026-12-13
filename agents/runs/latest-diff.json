@@ -1,37 +1,34 @@
 {
- "prev_captured_at": "2026-12-11T14:38:53.109666+00:00",
- "curr_captured_at": "2026-12-12T00:30:00+00:00",
+ "prev_captured_at": "2026-12-12T00:30:00+00:00",
+ "curr_captured_at": "2026-12-13T00:30:00+00:00",
  "price": {
-  "prev_usd": 56.45,
-  "curr_usd": 57.53,
-  "delta_pct": 1.913197519929133
+  "prev_usd": 57.53,
+  "curr_usd": 57.51,
+  "delta_pct": -0.034764470710935136
  },
  "totals": {
   "prev": {
-   "company_count": 22,
-   "total_sol": 18822495.38,
-   "treasury_value_usd": 1062529864.201,
-   "dex_reserve_usd_top15_carried": 57386165.965900004,
-   "exit_coverage_x": 18.515435668456686
-  },
-  "curr": {
    "company_count": 24,
    "total_sol": 18822495.38,
    "treasury_value_usd": 1082858159.2114,
    "dex_reserve_usd_top15_carried": 57386165.965900004,
    "exit_coverage_x": 18.869672524469674
+  },
+  "curr": {
+   "company_count": 24,
+   "total_sol": 18822495.38,
+   "treasury_value_usd": 1082481709.3037999,
+   "dex_reserve_usd_top15_carried": 57386165.965900004,
+   "exit_coverage_x": 18.863112582691652
   }
  },
  "exit_coverage_x": {
-  "prev": 18.515435668456686,
-  "curr": 18.869672524469674,
-  "delta": 0.3542368560129887
+  "prev": 18.869672524469674,
+  "curr": 18.863112582691652,
+  "delta": -0.006559941778021994
  },
  "holdings_changes": [],
- "new_companies": [
-  "Remixpoint",
-  "SkyAI Inc (formerly Sharps Technology)"
- ],
+ "new_companies": [],
  "removed_companies": [],
  "policy_triggers_would_fire": [
   {
@@ -40,6 +37,6 @@
   }
  ],
  "note": "Scheduled snapshot + diff only. No trading, no signing. DEX reserve carried from build-time snapshot until a live DEX fetch is wired.",
- "prev_entry_hash": "afa873ef881459c1f73ae0ed6ac0a98e9067e57c0056a8cd93ba0e85434a16ef",
- "curr_entry_hash": "3069a19bda4c5836379d794d691939c9ae6fadc2779d9a531755a0c8091c2064"
+ "prev_entry_hash": "3069a19bda4c5836379d794d691939c9ae6fadc2779d9a531755a0c8091c2064",
+ "curr_entry_hash": "7d68de5d71338ae67f2fdb705624f802156768eb9ff7a72efaa8001f1bbaff59"
 }
