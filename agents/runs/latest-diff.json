@@ -1,31 +1,31 @@
 {
- "prev_captured_at": "2026-12-13T00:30:00+00:00",
- "curr_captured_at": "2026-12-14T00:30:00+00:00",
+ "prev_captured_at": "2026-12-14T00:30:00+00:00",
+ "curr_captured_at": "2026-12-15T00:30:00+00:00",
  "price": {
-  "prev_usd": 57.51,
-  "curr_usd": 57.55,
-  "delta_pct": 0.06955312119631962
+  "prev_usd": 57.55,
+  "curr_usd": 56.3,
+  "delta_pct": -2.1720243266724615
  },
  "totals": {
   "prev": {
    "company_count": 24,
    "total_sol": 18822495.38,
-   "treasury_value_usd": 1082481709.3037999,
+   "treasury_value_usd": 1083234609.119,
    "dex_reserve_usd_top15_carried": 57386165.965900004,
-   "exit_coverage_x": 18.863112582691652
+   "exit_coverage_x": 18.876232466247693
   },
   "curr": {
    "company_count": 24,
    "total_sol": 18822495.38,
-   "treasury_value_usd": 1083234609.119,
-   "dex_reserve_usd_top15_carried": 57386165.965900004,
-   "exit_coverage_x": 18.876232466247693
+   "treasury_value_usd": 1059706489.8939999,
+   "dex_reserve_usd_top15_carried": 55265942.1879,
+   "exit_coverage_x": 19.174675178631325
   }
  },
  "exit_coverage_x": {
-  "prev": 18.863112582691652,
-  "curr": 18.876232466247693,
-  "delta": 0.013119883556040435
+  "prev": 18.876232466247693,
+  "curr": 19.174675178631325,
+  "delta": 0.2984427123836326
  },
  "holdings_changes": [],
  "new_companies": [],
@@ -33,10 +33,10 @@
  "policy_triggers_would_fire": [
   {
    "rule": "exit-coverage-high",
-   "detail": "treasury value is 18.9x top-15 DEX reserve"
+   "detail": "treasury value is 19.2x top-15 DEX reserve"
   }
  ],
  "note": "Scheduled snapshot + diff only. No trading, no signing. DEX reserve carried from build-time snapshot until a live DEX fetch is wired.",
- "prev_entry_hash": "7d68de5d71338ae67f2fdb705624f802156768eb9ff7a72efaa8001f1bbaff59",
- "curr_entry_hash": "bf2da8496888f1c5c229cd3fad39f613e6f9bb9b367fd782a3b547d7a77274d5"
+ "prev_entry_hash": "bf2da8496888f1c5c229cd3fad39f613e6f9bb9b367fd782a3b547d7a77274d5",
+ "curr_entry_hash": "dfdf16a7caceacb96cb17d4f88613ae45b9ee1d08f419081e319ce3b99513df2"
 }
