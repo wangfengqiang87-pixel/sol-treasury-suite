@@ -1,11 +1,11 @@
 # Superteam submission fields — final drafts (Long Tail)
 
-Numbers refreshed against the Analyst snapshot captured 2026-12-11 14:38 UTC:
-SOL ~$56.45; 22 treasuries, 18.82M SOL, ~$1.06B, 3.17% of supply, top-3 ~72%;
-8 of 22 disclose entry, all 8 underwater, −67% aggregate ($936M → ~$310M),
-weighted disclosed entry ~$171, break-even ~+202%; 133 disclosed purchases,
+Numbers refreshed against the Analyst snapshot captured 2026-12-15 14:38 UTC:
+SOL ~$55.84; 22 treasuries, 18.82M SOL, ~$1.05B, 3.16% of supply, top-3 ~72%;
+8 of 22 disclose entry, all 8 underwater, −67% aggregate ($936M → ~$306M),
+weighted disclosed entry ~$171, break-even ~+206%; 133 disclosed purchases,
 estimated weighted buy-date price ~$193, Sep 2025 ≈ 44% of disclosed buying;
-exit coverage 18.5× ($1.06B vs ~$57.4M top-15 SOL DEX pool reserves).
+exit coverage 19.0× ($1.05B vs ~$55.3M top-15 SOL DEX pool reserves).
 All links below are final: live demos on GitHub Pages, source in this repo, demo videos under `videos/` (also served via Pages).
 
 ---
@@ -15,13 +15,13 @@ All links below are final: live demos on GitHub Pages, source in this repo, demo
 **Title:** SOL Treasury Risk Atlas
 
 **Tagline:** 8 of 22 treasuries disclose cost — all 8 are −67% underwater.
-And the exit is 18.5× too small.
+And the exit is 19.0× too small.
 
 **Description:**
-22 public companies hold ~18.82M SOL (~$1.06B; three balance sheets control
+22 public companies hold ~18.82M SOL (~$1.05B; three balance sheets control
 ~72%). Only 8 of the 22 disclose what they paid — and all 8 are underwater,
-−67% in aggregate ($936M reported entry → ~$310M today; weighted average
-disclosed entry ~$171/SOL vs ~$56 spot, so break-even needs ~+202%). SOL
+−67% in aggregate ($936M reported entry → ~$306M today; weighted average
+disclosed entry ~$171/SOL vs ~$56 spot, so break-even needs ~+206%). SOL
 Treasury Risk Atlas turns CoinGecko's public-treasury data into that story in
 one interactive page: Atlas (dual headline, concentration, risk tiers,
 price-vs-entry chart), Companies (search/filter/sort, compare up to 3, CSV
@@ -31,7 +31,7 @@ weighted buy-date price ~$193, September 2025 alone ≈44% of disclosed buying;
 holding history, mNAV board, wrapped-SOL holder concentration, news/insights,
 exit liquidity), My Exposure (Phantom read-only or paste any Solana address;
 your on-chain balance ranked against every treasury), and Share (PNG card,
-Tweet Intent draft, generated 4-post X thread).
+Tweet Intent draft, generated 6-post X thread).
 
 What makes this different — the exit-liquidity dimension: balance-sheet
 trackers answer "what do treasuries hold and what did they pay?", including by
@@ -39,8 +39,8 @@ reconstructing undisclosed cost from SEC filings. We take the opposite
 position on both axes. (1) Disclosed data only: every underwater figure is
 scoped to the 8 of 22 that report entry value, and the scope travels with the
 number; a reconstructed cost basis is a model, not a disclosure. (2) The exit
-question filings can't answer: treasury SOL is worth 18.5× the combined
-reserve of the top-15 SOL DEX pools ($1.06B vs ~$57.4M, CoinGecko Analyst
+question filings can't answer: treasury SOL is worth 19.0× the combined
+reserve of the top-15 SOL DEX pools ($1.05B vs ~$55.3M, CoinGecko Analyst
 onchain megafilter) — selling just 5% of treasury SOL would roughly drain
 on-chain liquidity (CEX excluded). Underwater treasuries that cannot exit
 on-chain is the risk this atlas exists to show.
@@ -77,16 +77,16 @@ optional Cloudflare Worker proxy, GitHub Pages.
 
 **Title:** Treasury Overhang Desk
 
-**Tagline:** The exit is 18.5× smaller than the overhang. Size positions with
+**Tagline:** The exit is 19.0× smaller than the overhang. Size positions with
 the ceiling in view.
 
 **Description:**
-22 public companies hold 18.82M SOL (3.17% of supply, ~$1.06B). The 8 that
+22 public companies hold 18.82M SOL (3.16% of supply, ~$1.05B). The 8 that
 disclose entry value are all underwater (−67% aggregate, weighted entry
-~$171/SOL vs ~$56 spot), and the top-15 SOL DEX pools hold only ~$57.4M of
+~$171/SOL vs ~$56 spot), and the top-15 SOL DEX pools hold only ~$55.3M of
 reserves. Every rally runs into trapped holders' break-even bands
 ($109–$220). Treasury Overhang Desk turns that overhang into a trader's
-numbers: Overhang dashboard (exit coverage 18.5×, share of supply, top-3
+numbers: Overhang dashboard (exit coverage 19.0×, share of supply, top-3
 concentration ~72%, a transparent overhang score with published formula, and
 a sell-simulation slider), Resistance Bands (each disclosed holder's
 break-even price as a resistance band; drag the SOL price and watch how many
@@ -94,7 +94,7 @@ holders unlock, how much SOL that frees, and how it compares to pool
 reserves), mNAV Desk (9 holders with mNAV data, discount/pure-play filters,
 and a calculator: capital → shares → SOL exposure → effective $/SOL →
 revaluation), Position Sizing (risk budget / stop / conviction sliders with
-an overhang haircut whose formula is published, scenario table −50%…+202%,
+an overhang haircut whose formula is published, scenario table −50%…+206%,
 read-only wallet balance vs. suggested size), and a Paper Decision Log
 (buy/watch/avoid/trim with rationale and invalidation, JSON/CSV export).
 Methodology and honest labels throughout: 14 holders disclose no entry and
@@ -181,7 +181,7 @@ treasury against it, logs every tool call, and drafts a severity-ranked
 action memo where every conclusion carries its endpoint, value and formula.
 At the refreshed snapshot it surfaces, among others: 8 of 22 disclose cost
 and all 8 are −67% underwater (weighted entry ~$171 vs ~$56 spot), exit
-coverage 18.5× ($1.06B treasury SOL vs ~$57.4M top-15 DEX pool reserves),
+coverage 19.0× ($1.05B treasury SOL vs ~$55.3M top-15 DEX pool reserves),
 and top-3 concentration ~72%. Scenario Lab injects simulated events (a
 treasury buys/sells, price jumps, pool reserves move — all labelled
 SIMULATED) so you can watch the agent react; triggered portfolio-level rules
@@ -209,3 +209,29 @@ JSON-RPC, GitHub Pages.
 - Live demo: https://wangfengqiang87-pixel.github.io/sol-treasury-suite/agents/
 - GitHub: https://github.com/wangfengqiang87-pixel/sol-treasury-suite/tree/main/agents
 - Video (≤3 min): https://wangfengqiang87-pixel.github.io/sol-treasury-suite/videos/agents-demo.mp4
+
+## Round 4/5 additions (push-day changelog, 2026-12-12)
+
+- All four demos: 60-second judge tour button + Open Graph/Twitter cards.
+- Consumer: read-only SPL token-account reading via Solana JSON-RPC `getTokenAccountsByOwner` (no signing).
+- Agents: `agents/mcp-tools.json` tool manifest; `.github/workflows/daily-diff.yml` ready to enable the daily snapshot+diff (latest-diff.json appears after the second run).
+- Numbers superseded by the 2026-12-15 refresh at the top of this file.
+
+## Round 5/6 additions (live, refreshed 2026-12-15)
+
+- Trading: **live exit slippage simulator** (Position Sizing tab) — constant-product
+  AMM vs top-15 DEX pool reserves ($55.3M snapshot); $1M/$10M/$50M/$100M presets show
+  price impact and actual proceeds; read-only wallet (`getBalance`, 3-endpoint
+  failover, no signing) compared against sell size and suggested size.
+- Agents: **Run live in your browser** — real client-side execution: public CoinGecko
+  price fetch first (labelled snapshot fallback $55.84), streamed step log checking
+  all 22 treasuries (timestamp/endpoint/value/formula), memo + downloadable JSON step
+  log. Threshold changes really change findings. `mcp-tools.json` = manifest only,
+  no hosted server claimed.
+- Atlas: **Copy X thread** — generated 6-post thread, whole-thread and per-post copy,
+  8-of-22 scope throughout; **embed generator** with width/height/theme.
+- Consumer: **break-even milestones** ($75/$100/$150/entry, rally-needed per level)
+  and **weekly digest .ics** (Monday 09:00 recurring calendar reminder) + copy weekly
+  digest.
+- Refreshed 2026-12-15: −67% (8 of 22 disclose), 19.0× exit coverage, $55.3M top-15
+  reserves, SOL $55.84 snapshot 2026-12-15.

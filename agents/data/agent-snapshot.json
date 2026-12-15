@@ -1,16 +1,16 @@
 {
- "captured_at": "2026-12-11T14:38:53.109666+00:00",
+ "captured_at": "2026-12-15T12:17:42.752571+00:00",
  "price": {
-  "usd": 56.45,
-  "usd_market_cap": 33552487208.560486,
-  "usd_24h_change": -6.487337494216214
+  "usd": 55.84,
+  "usd_market_cap": 33255904454.988716,
+  "usd_24h_change": -2.1958808873074696
  },
  "companies": [
   {
    "name": "Forward Industries",
    "symbol": "FWDI.US",
    "entity_id": "forward-industries",
-   "m_nav": 0.42,
+   "m_nav": 0.4,
    "balance_sol": 8727694.0,
    "entry_usd": 220.27,
    "entry_disclosed_buys": 3,
@@ -24,7 +24,7 @@
    "name": "DeFi Development Corp.",
    "symbol": "DFDV.US",
    "entity_id": "defi-dev",
-   "m_nav": 0.92,
+   "m_nav": 0.93,
    "balance_sol": 2600948.0,
    "entry_usd": 157.45,
    "entry_disclosed_buys": 24,
@@ -38,7 +38,7 @@
    "name": "Upexi",
    "symbol": "UPXI.US",
    "entity_id": "upexi",
-   "m_nav": 1.86,
+   "m_nav": 1.85,
    "balance_sol": 2173204.0,
    "entry_usd": 144.4,
    "entry_disclosed_buys": 6,
@@ -66,7 +66,7 @@
    "name": "Galaxy Digital Holdings Ltd",
    "symbol": "GLXY.US",
    "entity_id": "galaxy-digital-holdings-ltd",
-   "m_nav": 5.76,
+   "m_nav": 5.53,
    "balance_sol": 760835.0,
    "entry_usd": 150.81,
    "entry_disclosed_buys": 1,
@@ -94,7 +94,7 @@
    "name": "SOL Strategies",
    "symbol": "HODL.CN",
    "entity_id": "sol-strategies",
-   "m_nav": 2.36,
+   "m_nav": 2.15,
    "balance_sol": 533040.0,
    "entry_usd": 172.66,
    "entry_disclosed_buys": 15,
@@ -136,7 +136,7 @@
    "name": "DeFi Technologies",
    "symbol": "DEFI.NE",
    "entity_id": "defi-technologies",
-   "m_nav": 1.16,
+   "m_nav": 0.99,
    "balance_sol": 61000.0,
    "entry_usd": null,
    "entry_disclosed_buys": 0,
@@ -206,7 +206,7 @@
    "name": "Neptune Digital Assets",
    "symbol": "NDA.V",
    "entity_id": "neptune-digital-assets",
-   "m_nav": 1.63,
+   "m_nav": 1.54,
    "balance_sol": 33312.0,
    "entry_usd": null,
    "entry_disclosed_buys": 0,
@@ -262,7 +262,7 @@
    "name": "The Brooker Group",
    "symbol": "BTC.BK",
    "entity_id": "the-brooker-group",
-   "m_nav": 2.38,
+   "m_nav": 2.53,
    "balance_sol": 14706.0,
    "entry_usd": null,
    "entry_disclosed_buys": 0,
@@ -290,7 +290,7 @@
    "name": "Lion Group Holding",
    "symbol": "LGHL.US",
    "entity_id": "lion-group-holding",
-   "m_nav": 67.11,
+   "m_nav": 64.74,
    "balance_sol": 10820.0,
    "entry_usd": null,
    "entry_disclosed_buys": 0,
@@ -316,101 +316,101 @@
   }
  ],
  "dex": {
-  "total_reserve_usd_top15": 57386165.965900004,
-  "total_h24_volume_usd_top15": 99813690.95719557,
-  "pool_count_scanned": 34,
   "pools": [
    {
     "name": "SOL / USDC",
     "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
-    "reserve_in_usd": 13879195.9799,
-    "h24_volume_usd": 55074872.2207766
+    "reserve_in_usd": 13865916.4812,
+    "h24_volume_usd": 69119841.1899727
    },
    {
     "name": "SOL / USDC",
     "address": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
-    "reserve_in_usd": 9271945.1873,
-    "h24_volume_usd": 2287472.24078789
+    "reserve_in_usd": 9209094.6011,
+    "h24_volume_usd": 2242648.67883686
    },
    {
     "name": "SOL / USDC",
     "address": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
-    "reserve_in_usd": 4500992.9379,
-    "h24_volume_usd": 11852218.1794299
+    "reserve_in_usd": 4935010.1039,
+    "h24_volume_usd": 15225774.2456872
    },
    {
     "name": "USDC / SOL",
     "address": "Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
-    "reserve_in_usd": 3897374.4374,
-    "h24_volume_usd": 1333186.91759521
+    "reserve_in_usd": 3857587.6525,
+    "h24_volume_usd": 1257553.28802934
    },
    {
-    "name": "jellyjelly / SOL",
-    "address": "3bC2e2RxcfvF9oP22LvbaNsVwoS2T98q6ErCRoayQYdq",
-    "reserve_in_usd": 3599532.982,
-    "h24_volume_usd": 1429337.62941809
-   },
-   {
-    "name": "WETH / SOL",
-    "address": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
-    "reserve_in_usd": 3422617.1556,
-    "h24_volume_usd": 5218744.58106892
+    "name": "USD1 / SOL",
+    "address": "AQAGYQsdU853WAKhXM79CgNdoyhrRwXvYHX6qrDyC1FS",
+    "reserve_in_usd": 3251318.8268,
+    "h24_volume_usd": 841343.359112612
    },
    {
     "name": "USDG / SOL",
     "address": "5KqohoeGjTjyHAFJJywK4J7fkFuK82PfMyuseGgLKZu2",
-    "reserve_in_usd": 3004978.7609,
-    "h24_volume_usd": 1817776.19184845
+    "reserve_in_usd": 2993363.734,
+    "h24_volume_usd": 1919614.06166766
    },
    {
-    "name": "UOF / SOL",
-    "address": "A8VhhAW1csun1CSdoeRYH8giZu8ZU8h4Swdj9cbjVGuP",
-    "reserve_in_usd": 2444106.9622,
-    "h24_volume_usd": 1241240.30235824
+    "name": "WETH / SOL",
+    "address": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+    "reserve_in_usd": 2767210.4236,
+    "h24_volume_usd": 7505678.00693478
    },
    {
     "name": "SOL / USDC",
     "address": "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
-    "reserve_in_usd": 2361529.737,
-    "h24_volume_usd": 10555643.431042
+    "reserve_in_usd": 2391198.5578,
+    "h24_volume_usd": 14130217.3720554
    },
    {
     "name": "SOL / USDC",
     "address": "BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y",
-    "reserve_in_usd": 2114298.5646,
-    "h24_volume_usd": 2224710.63898988
+    "reserve_in_usd": 2070512.06,
+    "h24_volume_usd": 2689687.02787218
    },
    {
     "name": "HYPE / SOL",
     "address": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
-    "reserve_in_usd": 1878574.9093,
-    "h24_volume_usd": 1553806.60058283
-   },
-   {
-    "name": "UOF / SOL",
-    "address": "CFbnEbxiy5VB2d9cBz5dGKGAbuS9uP9NwoNvdrYHpYpz",
-    "reserve_in_usd": 1833274.6755,
-    "h24_volume_usd": 930960.288656528
+    "reserve_in_usd": 1967256.9393,
+    "h24_volume_usd": 819878.893938045
    },
    {
     "name": "PUMP / SOL",
     "address": "BofA2ViUSudPBTUms2KRuG6AHNeMawjNfwqTJDgx5BKW",
-    "reserve_in_usd": 1831928.8919,
-    "h24_volume_usd": 1834065.9116998
+    "reserve_in_usd": 1851315.0419,
+    "h24_volume_usd": 1953886.39519006
+   },
+   {
+    "name": "MCU / SOL",
+    "address": "J1fjRHoxwStsgYphA3JmZPorm89oyrNq3bBrJDg1vvhf",
+    "reserve_in_usd": 1680759.6401,
+    "h24_volume_usd": 832537.715273975
    },
    {
     "name": "HYPE / SOL",
     "address": "81GpCm4d13y8TozYtThabuSCLQN2o3bbrvDogXFPn8sA",
-    "reserve_in_usd": 1717771.6972,
-    "h24_volume_usd": 1511280.75474107
+    "reserve_in_usd": 1615107.7833,
+    "h24_volume_usd": 1686476.66509406
    },
    {
-    "name": "MPLX / SOL",
-    "address": "BxRhW4q1wTRwJkJ1C4NR4yJCRL2uusoju4g1bVenspZK",
-    "reserve_in_usd": 1628043.0872,
-    "h24_volume_usd": 948375.06820016
+    "name": "WBTC / SOL",
+    "address": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+    "reserve_in_usd": 1522937.6269,
+    "h24_volume_usd": 7263482.83641822
+   },
+   {
+    "name": "JUP / SOL",
+    "address": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+    "reserve_in_usd": 1287352.7155,
+    "h24_volume_usd": 931414.536040087
    }
-  ]
+  ],
+  "total_reserve_usd_top15": 55265942.1879,
+  "total_h24_volume_usd_top15": 128420034.27212317,
+  "pool_count_scanned": 34
  },
- "sources_note": "Derived at build time from CoinGecko Analyst snapshot; endpoints listed in README."
+ "sources_note": "CoinGecko Analyst snapshot 2026-12-15 (public-treasury, entity/mNAV, transaction_history, onchain megafilter)"
 }

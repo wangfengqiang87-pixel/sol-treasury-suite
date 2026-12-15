@@ -34,7 +34,7 @@ corporate treasuries, and what happened this week.
 
 | Endpoint | Role in Buddy |
 |---|---|
-| `GET /companies/public_treasury/solana` | Core dataset: 22 public SOL holders; the 8 that disclose entry value drive every treasury comparison ($936M reported entry → ~$310M at snapshot, weighted average entry ~$171/SOL) |
+| `GET /companies/public_treasury/solana` | Core dataset: 22 public SOL holders; the 8 that disclose entry value drive every treasury comparison ($936M reported entry → ~$306M at snapshot, weighted average entry ~$171/SOL) |
 | `GET /simple/price?ids=solana` | Live SOL price + 24h change on load, with a labeled snapshot fallback |
 | `GET /coins/solana/market_chart` | Daily closes for the 7-day digest move and the 90-day chart |
 | `GET /news` (Analyst) | Solana headlines in the weekly digest |
@@ -80,3 +80,15 @@ working offline; live price and wallet reads activate when online.
 - **Not financial advice.** Break-even math is arithmetic, not a prediction.
 
 Data by [CoinGecko](https://www.coingecko.com).
+
+## Round 2 (2026-12-12)
+- Alerts now check the live SOL price on page open and every 60s while open (snapshot fallback labelled). Optional browser Notification, once per alert per day, stored locally. No server — closing the page pauses the watch. Simulator remains separate practice.
+
+## Round 5 (2026-12-12) — milestones + weekly .ics
+- **Break-even milestones** (My Break-Even tab): progress bar from current price to
+  your entry with $75/$100/$150/entry markers, each labelled with the rally still
+  needed and your bag P/L at that level; treasury scale (−67%, ~$171 weighted
+  entry, 8 of 22 disclose) shown alongside.
+- **Weekly digest .ics** (Weekly Digest tab): downloads a calendar file (pure
+  frontend Blob) for a recurring Monday 09:00 break-even check, with your current
+  progress in the event description; **Copy weekly digest** copies the digest text.

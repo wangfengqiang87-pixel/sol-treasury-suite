@@ -1,11 +1,11 @@
 # SOL Treasury Risk Atlas
 
 **8 of 22 treasuries disclose cost — all 8 are −67% underwater. And the
-exit is 18.5× too small.** Public companies hold ~18.8M SOL (~$1.06B) on
+exit is 19.0× too small.** Public companies hold ~18.8M SOL (~$1.05B) on
 their balance sheets; three of them control ~72% of it. Only 8 of the 22
 report what they paid, and scoped to those 8, aggregate P/L is −67%
-($936M reported entry → ~$310M now). Meanwhile treasury SOL is worth
-**18.5× the combined reserve of the top-15 SOL DEX pools** (~$57.4M) —
+($936M reported entry → ~$306M now). Meanwhile treasury SOL is worth
+**19.0× the combined reserve of the top-15 SOL DEX pools** (~$55.3M) —
 selling just 5% would roughly drain on-chain liquidity (CEX excluded).
 This dashboard turns CoinGecko's public-treasury data into that story:
 concentration, disclosed cost basis, breakeven order, a price stress test,
@@ -57,7 +57,7 @@ fields and are labelled as such in the UI, per the Builder Kit guidance.
 **Data honesty:** where CoinGecko reports entry value as `0`, cost basis is
 shown as *undisclosed* and the company is excluded from underwater counts —
 never estimated. If the live API is unreachable or rate-limited, the page
-falls back to a timestamped snapshot (captured 2026-12-11) and the badge at
+falls back to a timestamped snapshot (captured 2026-12-15) and the badge at
 the top says so; snapshot data is never presented as live.
 
 **Analyst endpoints (v2, Deep Dive tab).** These need the Analyst key, so
@@ -76,20 +76,20 @@ COINGECKO_API_KEY=... python3 scripts/fetch_analyst_snapshot.py
 | `GET /public_treasury/{entity_id}/transaction_history` (×22 entities) | Purchase timeline: 133 disclosed buys plotted against SOL price — who bought the top |
 | `GET /public_treasury/{entity_id}/solana/holding_chart` | Per-company disclosed balance history |
 | `GET /public_treasury/{entity_id}` + `/entities/list` | mNAV, SOL per share, entity metadata |
-| `GET /onchain/pools/megafilter?networks=solana&checks=good_gt_score` | Exit liquidity: top SOL DEX pool reserves vs treasury value (18.5× coverage — the headline dimension) |
+| `GET /onchain/pools/megafilter?networks=solana&checks=good_gt_score` | Exit liquidity: top SOL DEX pool reserves vs treasury value (19.0× coverage — the headline dimension) |
 | `GET /onchain/networks/solana/tokens/{wSOL}/top_holders` + `/holders_chart` | Wrapped-SOL holder concentration |
 | `GET /news`, `GET /insights` (filtered to `related_coin_ids ∋ solana`) | Solana news/insight context strip |
 | `GET /onchain/wallets/{address}/balances` + `/pnl` | Verified working with the Analyst key; served live only via the optional proxy (below), since arbitrary wallet lookups can't be snapshotted |
 
-Headline findings, all traceable above (snapshot 2026-12-11): 8 of 22
+Headline findings, all traceable above (snapshot 2026-12-15): 8 of 22
 holders disclose entry value and all 8 are underwater, −67% in aggregate
-(average disclosed entry ~$171/SOL vs ~$56 today; breakeven needs ~+202%).
+(average disclosed entry ~$171/SOL vs ~$56 today; breakeven needs ~+206%).
 Disclosed purchases total ~19.8M SOL across 133 buys; pricing each buy at
 that day's SOL close (our estimate — transaction value is usually reported
 as 0, and disclosure dates may lag trades) gives a weighted buy-date price
 of ~$193. September 2025 alone accounts for ~44% of all disclosed buying.
-Treasury SOL value is 18.5× the combined reserve of the top-15 SOL DEX
-pools ($1.06B vs ~$57.4M; ~10.6 days of those pools' 24h volume).
+Treasury SOL value is 19.0× the combined reserve of the top-15 SOL DEX
+pools ($1.05B vs ~$55.3M; ~10.6 days of those pools' 24h volume).
 
 **Optional live proxy:** `proxy/worker.js` is a Cloudflare Worker that
 allowlists the read-only endpoints above and holds the key as a Worker
@@ -105,7 +105,7 @@ Data by [CoinGecko](https://www.coingecko.com/en/api).
   public-node fallbacks), then ranked against every disclosed treasury
   holder ("you would rank #N; closest balance sheet is X") and stress-tested
   next to the treasuries' own breakeven.
-- **On-chain exit measurement**: the 18.5× coverage figure is built from
+- **On-chain exit measurement**: the 19.0× coverage figure is built from
   live Solana DEX pool reserves (CoinGecko Analyst onchain megafilter over
   Solana pools) — it answers "could these treasuries actually sell
   on-chain?", which no filing can.
@@ -119,7 +119,7 @@ Data by [CoinGecko](https://www.coingecko.com/en/api).
 ## What's inside
 
 - **Atlas** — dual-number headline (−67% disclosed-cost P/L scoped to 8 of
-  22, 18.5× exit coverage), KPI cards in that order, concentration bars
+  22, 19.0× exit coverage), KPI cards in that order, concentration bars
   (click through to a company), risk tiers, price-vs-entry chart.
 - **Companies** — search / country & cost filters / 4 sorts, expandable rows,
   compare up to 3 holders, CSV export.
@@ -132,7 +132,7 @@ Data by [CoinGecko](https://www.coingecko.com/en/api).
   timestamped snapshot.
 - **Share** — one-click 1200×675 PNG card (dual headline, 8-of-22 scope,
   snapshot date, CoinGecko attribution), Tweet Intent one-click post draft,
-  copy-ready post text, and a generated 4-post X thread whose every number
+  copy-ready post text, and a generated 6-post X thread whose every number
   traces to an endpoint above.
 - **Methodology & data honesty** section in-page: formulas, sources,
   limitations.
@@ -148,3 +148,14 @@ SOL-driven. DEX reserve covers both sides of each pool and excludes CEX
 liquidity, so exit coverage is an on-chain measure only. Analyst data is a
 timestamped snapshot (see `data/analyst-snapshot.json` provenance), not
 live. Not financial advice.
+
+## Round 2 (2026-12-12)
+- `embed.html`: standalone dual-number embed card (−67% / 19.0×, snapshot-dated, CoinGecko attribution), with copyable iframe code in the Share tab.
+- Watchlist: optional Phantom `signMessage` saves the address + signature to localStorage only. No transaction, nothing sent.
+
+## Round 5 (2026-12-12) — X thread + embed generator
+- **Copy X thread** (Share tab): one-click copy of a generated **6-post** English
+  thread (dual headline −67%/19.0×, 8-of-22 scope in every figure, methodology,
+  demo link), plus a per-post copy button on each post; character counts shown.
+- **Embed generator**: width/height/theme (dark native / light CSS-inverted)
+  controls regenerate the iframe code and live preview for `embed.html`.

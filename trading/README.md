@@ -6,10 +6,10 @@ paper decision log. Built for the CoinGecko × Superteam **Long Tail** hackathon
 **Trading & Financial Markets** track ("help traders, LPs and treasuries find, size,
 execute and manage positions … risk dashboards").
 
-**The headline:** 22 public companies hold 18.82M SOL (3.17% of supply, ~$1.06B).
+**The headline:** 22 public companies hold 18.82M SOL (3.16% of supply, ~$1.05B).
 The 8 that disclose entry value are **all underwater** (aggregate −67%, weighted entry
-~$171/SOL vs ~$56 spot). Top-15 SOL DEX pools hold only ~$57.4M of reserves — the exit is
-**18.5× smaller than the overhang**. Every rally runs into trapped holders' break-even
+~$171/SOL vs ~$56 spot). Top-15 SOL DEX pools hold only ~$55.3M of reserves — the exit is
+**19.0× smaller than the overhang**. Every rally runs into trapped holders' break-even
 bands ($109–$220). This desk sizes positions with that ceiling in view.
 
 ## Run it
@@ -37,7 +37,7 @@ always says which mode you are in).
    calculator (capital → shares → SOL exposure → effective $/SOL → re-rating value).
    Forward Industries trades at 0.44× its treasury value.
 4. **Position Sizing** — risk-budget sizing with an overhang haircut and conviction
-   multiplier, scenario table (−50% … +202% aggregate break-even rally), and read-only
+   multiplier, scenario table (−50% … +206% aggregate break-even rally), and read-only
    Solana wallet balance (Phantom connect or paste any address) compared to suggested size.
 5. **Decision Log** — paper Buy/Watch/Avoid/Trim journal with thesis + invalidation,
    stored in localStorage, exportable as JSON/CSV.
@@ -91,6 +91,20 @@ no shared copy.
 
 - `data/analyst-snapshot.json` — Analyst snapshot with provenance (shared capture with
   the Analytics entry's data layer).
-- Snapshot capture: 2026-12-11 (see `captured_at` in the JSON and the in-page badge).
+- Snapshot capture: 2026-12-15 (see `captured_at` in the JSON and the in-page badge).
 
 Data: [CoinGecko API](https://www.coingecko.com/en/api). Not investment advice.
+
+## Round 2 (2026-12-12)
+- Band-touch history: 120 daily closes (CoinGecko market chart, snapshot 2026-12-15) vs the 8 disclosed break-even bands. Only 3 touch episodes (BitGo ×2, WIZE ×1); upper six bands never touched. Forward +7/+14/+30d returns shown per episode, labelled descriptive (n=3), not a backtested signal.
+- Formula unit tests: `node trading/tests.mjs` extracts `bandTouchStats`/`sizingCore` from the shipped HTML and asserts against synthetic + snapshot data.
+
+## Round 5 (2026-12-12) — live exit slippage simulator
+- **Live exit slippage simulator** (Position Sizing tab): constant-product (x·y=k) AMM
+  simulation against the top-15 SOL DEX pools (combined reserve $55.3M, 2026-12-15
+  snapshot, modelled two-sided). Presets/slider for $1M/$10M/$50M/$100M sells show
+  price impact %, actual proceeds, average fill vs $55.84 spot, post-trade marginal
+  price and slippage shortfall — assumptions (CLMM/fees/MEV/CEX excluded) stated in-page.
+- Read-only wallet exposure (public Solana JSON-RPC `getBalance`, three-endpoint
+  failover, no signing) is compared in the simulator against the sell size and the
+  suggested position size.

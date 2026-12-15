@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Break-Even Buddy — your SOL weekly digest &amp; break-even companion</title>
+<meta property="og:type" content="website"><meta property="og:title" content="Break-Even Buddy — your SOL break-even companion"><meta property="og:description" content="Your break-even distance in plain language, weekly digest, alerts and what-if. Read-only wallet reading. Data by CoinGecko."><meta property="og:url" content="https://wangfengqiang87-pixel.github.io/sol-treasury-suite/consumer/"><meta property="og:image" content="https://wangfengqiang87-pixel.github.io/sol-treasury-suite/consumer/screenshots/01-me-desktop.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Break-Even Buddy — your SOL break-even companion"><meta name="twitter:description" content="Your break-even distance in plain language, weekly digest, alerts and what-if. Read-only wallet reading. Data by CoinGecko."><meta name="twitter:image" content="https://wangfengqiang87-pixel.github.io/sol-treasury-suite/consumer/screenshots/01-me-desktop.png">
+
 <meta name="description" content="Paste your Solana wallet or enter your bag: see your break-even, how you stack up against the 8 public companies that disclose SOL cost, a weekly digest, price alerts simulation and a share card. Data by CoinGecko.">
 <style>
 :root{--bg:#F3EFE6;--card:#FFFDF7;--ink:#26221B;--muted:#7A7263;--line:#E7DFCE;--coral:#FF7A59;--coral-d:#E85A3C;--teal:#1F9E8E;--blue:#2E6BFF;--amber:#F2B544;--pink:#F6D9CF;--mint:#D8EFE7;--sky:#DCE8FF;--bad:#D94F3D;--good:#1E8E6E;--r:24px;--shadow:0 10px 30px rgba(84,66,32,.10)}
@@ -112,8 +114,8 @@ footer{color:var(--muted);font-size:13px;margin-top:26px;text-align:center}
   <div class="kpis">
     <div class="kpi"><div class="lab">SOL now</div><div class="num" id="kPrice">—</div><div class="sub" id="kChange">24h —</div></div>
     <div class="kpi"><div class="lab">Treasury avg entry</div><div class="num">$171</div><div class="sub">8 of 22 disclose cost</div></div>
-    <div class="kpi"><div class="lab">Their aggregate P/L</div><div class="num neg">−67%</div><div class="sub">$936M in → ~$310M now</div></div>
-    <div class="kpi"><div class="lab">They need to break even</div><div class="num">+202%</div><div class="sub">from ~$56 back to $171</div></div>
+    <div class="kpi"><div class="lab">Their aggregate P/L</div><div class="num neg">−67%</div><div class="sub">$936M in → ~$306M now</div></div>
+    <div class="kpi"><div class="lab">They need to break even</div><div class="num">+206%</div><div class="sub">from ~$56 back to $171</div></div>
   </div>
 </div>
 
@@ -136,6 +138,7 @@ footer{color:var(--muted);font-size:13px;margin-top:26px;text-align:center}
       <div class="row" style="margin-top:12px">
         <button class="btn blue" id="btnWallet">Read my balance</button>
         <button class="btn ghost" id="btnPhantom">Connect Phantom</button>
+        <button class="btn ghost" id="btnTokens">Read my token accounts</button>
       </div>
       <div class="msg" id="walletMsg"></div>
       <label class="f" for="amtSol">…or just type it: how much SOL do you hold?</label>
@@ -170,6 +173,12 @@ footer{color:var(--muted);font-size:13px;margin-top:26px;text-align:center}
     <div class="bars" id="entryBars"></div>
     <div class="priceline" id="priceLineNote"></div>
   </div>
+  <div class="card">
+    <h3>Break-even milestones — the road back</h3>
+    <p class="hint">From today's price to your average buy (your entry). Each milestone shows the rally still needed from here. For scale: the 8 disclosing corporate treasuries sit at −67% in aggregate (weighted entry ~$171 vs $55.84 snapshot) — you are not alone on this road.</p>
+    <div id="milestoneBar"></div>
+    <div id="milestoneList" style="margin-top:10px"></div>
+  </div>
 </section>
 
 <!-- DIGEST -->
@@ -177,10 +186,11 @@ footer{color:var(--muted);font-size:13px;margin-top:26px;text-align:center}
   <div class="grid2">
     <div class="card">
       <h3>Your weekly digest</h3>
-      <p class="hint">Generated from your bag + CoinGecko price history, news and insights snapshot. Copy it anywhere.</p>
+      <p class="hint">Generated from your bag + CoinGecko price history, news and insights snapshot. Copy it anywhere — or download the <b>.ics</b> to get a calendar reminder every Monday 09:00 to check your break-even progress (no account, no server; your calendar app does the reminding).</p>
       <div class="digest" id="digestText">—</div>
       <div class="row" style="margin-top:14px">
-        <button class="btn coral" id="btnCopyDigest">Copy digest</button>
+        <button class="btn coral" id="btnCopyDigest">Copy weekly digest</button>
+        <button class="btn blue" id="btnIcs">📅 Weekly digest reminder (.ics)</button>
         <button class="btn ghost" id="btnDlDigest">Download .txt</button>
         <button class="btn ghost" id="btnRegenDigest">Regenerate</button>
       </div>
@@ -250,7 +260,7 @@ footer{color:var(--muted);font-size:13px;margin-top:26px;text-align:center}
       <button class="chip wi-preset" data-p="0">Today</button>
       <button class="chip wi-preset" data-p="50">+50%</button>
       <button class="chip wi-preset" data-p="100">2×</button>
-      <button class="chip wi-preset" data-p="197">+202% treasuries whole</button>
+      <button class="chip wi-preset" data-p="206">+206% treasuries whole</button>
       <button class="chip wi-preset" data-p="300">4×</button>
     </div>
     <div style="overflow-x:auto;margin-top:16px">
@@ -288,7 +298,7 @@ footer{color:var(--muted);font-size:13px;margin-top:26px;text-align:center}
 <details class="method" id="methodBox">
   <summary>How Buddy works — methodology &amp; data honesty</summary>
   <ul>
-    <li><b>Treasury data:</b> CoinGecko <code>GET /companies/public_treasury/solana</code> — 22 public holders. Only <b>8 disclose entry value</b>; every underwater figure is scoped to those 8 ($936M reported entry → ~$310M at snapshot). The other 14 are never reconstructed or guessed.</li>
+    <li><b>Treasury data:</b> CoinGecko <code>GET /companies/public_treasury/solana</code> — 22 public holders. Only <b>8 disclose entry value</b>; every underwater figure is scoped to those 8 ($936M reported entry → ~$306M at snapshot). The other 14 are never reconstructed or guessed.</li>
     <li><b>Average entry</b> per company = reported entry value ÷ SOL held. Treasury average $171 = $936M ÷ the 8 holders' combined SOL. Disclosure dates can lag trades, so averages are approximations.</li>
     <li><b>Price &amp; history:</b> CoinGecko <code>GET /simple/price</code> (live refresh, snapshot fallback) and <code>GET /coins/solana/market_chart</code> daily closes for the 7-day digest move and 90-day chart.</li>
     <li><b>News &amp; insights:</b> CoinGecko Analyst <code>GET /news</code> and <code>GET /insights</code> snapshot, captured <span id="snapDate2"></span>. Headlines link to their original publishers.</li>
@@ -304,7 +314,7 @@ footer{color:var(--muted);font-size:13px;margin-top:26px;text-align:center}
 
 <script>
 "use strict";
-const SNAP = {"captured_at":"2026-12-11T14:38:53.109666+00:00","price":{"usd":56.45,"usd_market_cap":33552487208.560486,"usd_24h_change":-6.487337494216214},"chart":[[1786752000000,75.3354966028721],[1786838400000,75.27983398665542],[1786924800000,74.5477464048606],[1787011200000,75.9729945474511],[1787097600000,77.00190398395006],[1787184000000,85.33310287519124],[1787270400000,87.6519814449933],[1787356800000,93.69380351149786],[1787443200000,93.88470787526389],[1787529600000,95.4075653871385],[1787616000000,98.86721922605619],[1787702400000,96.57633057135781],[1787788800000,102.04890414405412],[1787875200000,109.17730597799657],[1787961600000,104.11408013203007],[1788048000000,105.5938871300456],[1788134400000,101.68286901296827],[1788220800000,103.01068194219994],[1788307200000,99.96528544069069],[1788393600000,100.39064957766638],[1788480000000,103.96051784332946],[1788566400000,101.92907583272797],[1788652800000,103.16637621681609],[1788739200000,106.49007263898544],[1788825600000,103.77243552193976],[1788912000000,103.36010446946287],[1788998400000,101.56828258356754],[1789084800000,98.63125822911633],[1789171200000,102.39440297526501],[1789257600000,101.75239313261922],[1789344000000,99.3260052236567],[1789430400000,102.51365308067487],[1789516800000,96.87348479401192],[1789603200000,98.5424205832789],[1789689600000,101.56908350057118],[1789776000000,112.70209381584154],[1789862400000,111.01530437008863],[1789948800000,111.15414771124425],[1790035200000,118.87215319676594],[1790121600000,118.50707502712261],[1790208000000,114.98536485451598],[1790294400000,117.00949011781655],[1790380800000,122.0809849549597],[1790467200000,121.3788030542415],[1790553600000,121.95552902058392],[1790640000000,118.8201788844008],[1790726400000,119.09316711111971],[1790812800000,118.04003762291576],[1790899200000,118.38176764361535],[1790985600000,118.58928060236005],[1791072000000,119.60164144317127],[1791158400000,121.51595300100597],[1791244800000,120.76337713748657],[1791331200000,120.68055968041386],[1791417600000,116.22612495367973],[1791504000000,109.50767032987481],[1791590400000,109.07429952013544],[1791676800000,109.99982169120956],[1791763200000,111.25234235586973],[1791849600000,105.63645145567483],[1791936000000,106.74891466272221],[1792022400000,104.19383948553488],[1792108800000,105.34424514263948],[1792195200000,104.31660805587804],[1792281600000,103.36156334443989],[1792368000000,103.99956205166374],[1792454400000,104.97739821284904],[1792540800000,106.38592105276177],[1792627200000,106.93833186470637],[1792713600000,103.53975539574773],[1792800000000,102.73717190607486],[1792886400000,102.2657908040487],[1792972800000,101.24135408938784],[1793059200000,100.7545836050666],[1793145600000,101.19921467158858],[1793232000000,102.31685347539148],[1793318400000,95.47490607608837],[1793404800000,96.25330953716993],[1793491200000,95.415625358939],[1793577600000,94.47850211439241],[1793664000000,91.84409370948246],[1793750400000,92.78177818124458],[1793836800000,95.5135174804595],[1793923200000,89.2316664765679],[1794009600000,90.06013199290226],[1794096000000,89.70181157825633],[1794182400000,86.41327548972107],[1794268800000,86.60389333544822],[1794355200000,83.2723261776519],[1794441600000,83.24287362653438],[1794528000000,81.63905511698457],[1794614400000,78.25655860058717],[1794700800000,70.24057797556038],[1794787200000,72.70941478301755],[1794873600000,71.51878579091799],[1794960000000,75.12456930553904],[1795046400000,73.55720706519735],[1795132800000,73.06839267860859],[1795219200000,68.75713504015319],[1795305600000,70.20337421112539],[1795392000000,70.60673387206066],[1795478400000,71.99434285082933],[1795564800000,69.61670486990322],[1795651200000,70.38040686158284],[1795737600000,70.97082222170864],[1795824000000,71.58541248249719],[1795910400000,70.45836821316516],[1795996800000,71.32402768537537],[1796083200000,72.47616947817869],[1796169600000,72.41233049724302],[1796256000000,70.45647147376495],[1796342400000,68.79287123891247],[1796428800000,57.53910039670265],[1796515200000,56.5745236876818],[1796601600000,61.148896471788454],[1796688000000,59.16416843589594],[1796774400000,59.685730698323255],[1796860800000,62.36208739019258],[1796947200000,57.954418184237866],[1796999850000,56.44524816030983]],"disclosed":[{"name":"BitGo Holdings","symbol":"BTGO.US","holdings":318375.0,"entry":109.41},{"name":"WIZE Inc (formerly Mobcast Holdings Inc.)","symbol":"3664.T","holdings":50811.67,"entry":114.07},{"name":"Galaxy Digital Holdings Ltd","symbol":"GLXY.US","holdings":760835.0,"entry":127.32},{"name":"KIDZ AI Inc (formerly Classover Holdings)","symbol":"KIDZ.US","holdings":57793.0,"entry":147.94},{"name":"Upexi","symbol":"UPXI.US","holdings":2173204.0,"entry":149.71},{"name":"Torrent Capital","symbol":"TORR.V","holdings":40039.0,"entry":161.94},{"name":"Linekong Interactive Group Co., Ltd","symbol":"8267.HK","holdings":18205.0,"entry":165.0},{"name":"Solana Company","symbol":"HSDT.US","holdings":2064717.0,"entry":220.44}],"news":[{"title":"USDC Treasury Mints Additional 250 Million USDC on Solana","url":"https://www.panewslab.com/en/articles/01a26570-3d41-7579-a76f-ae085ec1fd62","source_name":"PANews (EN)","posted_at":"2026-12-11T14:09:44Z"},{"title":"USDC Treasury \u5728 Solana \u94fe\u4e0a\u65b0\u589e\u94f8\u9020 2.5 \u4ebf\u679a USDC","url":"https://www.panewslab.com/en/articles/01a26570-3d41-7579-a76f-ae085ec1fd62","source_name":"PANews (EN)","posted_at":"2026-12-11T14:09:44Z"},{"title":"Bitget Wallet, Frontier partnership brings Solana rewards to 100M+ users","url":"https://cryptobriefing.com/bitget-wallet-frontier-partnership-brings-solana-rewards-to-100m-users/","source_name":"Crypto Briefing","posted_at":"2026-12-11T13:31:39Z"}],"insights":[{"title":"Bitget Wallet and Frontier Partner for Solana Rewards to 100M+ Users","description":"Bitget Wallet and Frontier have partnered to bring Solana rewards to over 100 million users. This collaboration expands Solana's ecosystem reach.","posted_at":"2026-12-11T13:56:26.828961Z"},{"title":"Solana Funds Active in $40 Billion Real World Asset Boom","description":"Solana funds are actively buying, participating in a significant $40 billion Real World Asset (RWA) boom, as reported this morning.","posted_at":"2026-12-11T13:56:26.801664Z"},{"title":"Solana's Jupiter Lend Offers Loans Against Tokenized Bullish Shares","description":"Solana-based Jupiter Lend launched a restricted market in November. It allows eligible holders to borrow against BLSH shares without selling them.","posted_at":"2026-12-11T13:56:26.775969Z"}]};
+const SNAP = {"captured_at":"2026-12-15T12:17:42.752571+00:00","price":{"usd":55.84,"usd_market_cap":33255904454.988716,"usd_24h_change":-2.1958808873074696},"chart":[[1787184000000,85.33310287519124],[1787270400000,87.6519814449933],[1787356800000,93.69380351149786],[1787443200000,93.88470787526389],[1787529600000,95.4075653871385],[1787616000000,98.86721922605619],[1787702400000,96.57633057135781],[1787788800000,102.04890414405412],[1787875200000,109.17730597799657],[1787961600000,104.11408013203007],[1788048000000,105.5938871300456],[1788134400000,101.68286901296827],[1788220800000,103.01068194219994],[1788307200000,99.96528544069069],[1788393600000,100.39064957766638],[1788480000000,103.96051784332946],[1788566400000,101.92907583272797],[1788652800000,103.16637621681609],[1788739200000,106.49007263898544],[1788825600000,103.77243552193976],[1788912000000,103.36010446946287],[1788998400000,101.56828258356754],[1789084800000,98.63125822911633],[1789171200000,102.39440297526501],[1789257600000,101.75239313261922],[1789344000000,99.3260052236567],[1789430400000,102.51365308067487],[1789516800000,96.87348479401192],[1789603200000,98.5424205832789],[1789689600000,101.56908350057118],[1789776000000,112.70209381584154],[1789862400000,111.01530437008863],[1789948800000,111.15414771124425],[1790035200000,118.87215319676594],[1790121600000,118.50707502712261],[1790208000000,114.98536485451598],[1790294400000,117.00949011781655],[1790380800000,122.0809849549597],[1790467200000,121.3788030542415],[1790553600000,121.95552902058392],[1790640000000,118.8201788844008],[1790726400000,119.09316711111971],[1790812800000,118.04003762291576],[1790899200000,118.38176764361535],[1790985600000,118.58928060236005],[1791072000000,119.60164144317127],[1791158400000,121.51595300100597],[1791244800000,120.76337713748657],[1791331200000,120.68055968041386],[1791417600000,116.22612495367973],[1791504000000,109.50767032987481],[1791590400000,109.07429952013544],[1791676800000,109.99982169120956],[1791763200000,111.25234235586973],[1791849600000,105.63645145567483],[1791936000000,106.74891466272221],[1792022400000,104.19383948553488],[1792108800000,105.34424514263948],[1792195200000,104.31660805587804],[1792281600000,103.36156334443989],[1792368000000,103.99956205166374],[1792454400000,104.97739821284904],[1792540800000,106.38592105276177],[1792627200000,106.93833186470637],[1792713600000,103.53975539574773],[1792800000000,102.73717190607486],[1792886400000,102.2657908040487],[1792972800000,101.24135408938784],[1793059200000,100.7545836050666],[1793145600000,101.19921467158858],[1793232000000,102.31685347539148],[1793318400000,95.47490607608837],[1793404800000,96.25330953716993],[1793491200000,95.415625358939],[1793577600000,94.47850211439241],[1793664000000,91.84409370948246],[1793750400000,92.78177818124458],[1793836800000,95.5135174804595],[1793923200000,89.2316664765679],[1794009600000,90.06013199290226],[1794096000000,89.70181157825633],[1794182400000,86.41327548972107],[1794268800000,86.60389333544822],[1794355200000,83.2723261776519],[1794441600000,83.24287362653438],[1794528000000,81.63905511698457],[1794614400000,78.25655860058717],[1794700800000,70.24057797556038],[1794787200000,72.70941478301755],[1794873600000,71.51878579091799],[1794960000000,75.12456930553904],[1795046400000,73.55720706519735],[1795132800000,73.06839267860859],[1795219200000,68.75713504015319],[1795305600000,70.20337421112539],[1795392000000,70.60673387206066],[1795478400000,71.99434285082933],[1795564800000,69.61670486990322],[1795651200000,70.38040686158284],[1795737600000,70.97082222170864],[1795824000000,71.58541248249719],[1795910400000,70.45836821316516],[1795996800000,71.32402768537537],[1796083200000,72.47616947817869],[1796169600000,72.41233049724302],[1796256000000,70.45647147376495],[1796342400000,68.79287123891247],[1796428800000,57.53910039670265],[1796515200000,56.5745236876818],[1796601600000,61.148896471788454],[1796688000000,59.16416843589594],[1796774400000,59.685730698323255],[1796860800000,62.36208739019258],[1796947200000,57.954418184237866],[1797033600000,57.293946304945344],[1797120000000,57.094399506294025],[1797206400000,57.42781190271879],[1797292800000,55.850606232505456],[1797336970000,55.83636689980746],[1797337062752,55.84]],"disclosed":[{"name":"BitGo Holdings","symbol":"BTGO.US","holdings":318375.0,"entry":109.41},{"name":"WIZE Inc (formerly Mobcast Holdings Inc.)","symbol":"3664.T","holdings":50811.67,"entry":114.07},{"name":"Galaxy Digital Holdings Ltd","symbol":"GLXY.US","holdings":760835.0,"entry":127.32},{"name":"KIDZ AI Inc (formerly Classover Holdings)","symbol":"KIDZ.US","holdings":57793.0,"entry":147.94},{"name":"Upexi","symbol":"UPXI.US","holdings":2173204.0,"entry":149.71},{"name":"Torrent Capital","symbol":"TORR.V","holdings":40039.0,"entry":161.94},{"name":"Linekong Interactive Group Co., Ltd","symbol":"8267.HK","holdings":18205.0,"entry":165.0},{"name":"Solana Company","symbol":"HSDT.US","holdings":2064717.0,"entry":220.44}],"news":[{"title":"$262K drained from Solana DeFi protocol Lavarage\u2019s lending pools","url":"https://cryptobriefing.com/262k-drained-from-solana-defi-protocol-lavarages-lending-pools/","source_name":"Crypto Briefing","posted_at":"2026-12-15T11:52:58Z"},{"title":"Lavarage Says Stolen Funds Went Through Tornado Cash","url":"https://thedefiant.io/news/hacks/lavarage-says-stolen-funds-went-through-tornado-cash","source_name":"The Defiant","posted_at":"2026-12-15T11:37:36Z"},{"title":"Solana hits 18,000 TPS in quantum security test \u2013 What it means for SOL","url":"https://ambcrypto.com/solana-hits-18000-tps-in-quantum-security-test-what-it-means-for-sol/","source_name":"AMBCrypto","posted_at":"2026-12-15T11:00:54Z"}],"insights":[{"title":"Solana price drop, SOL drops 5%","description":"On December 15, Solana (SOL) fell below $55 to $54.97, experiencing a 4.71% decrease over 24 hours, according to HTX market data.","posted_at":"2026-12-15T08:56:01.436966Z"},{"title":"Lavarage's SOL & USDC Lending Pools Drained; Protocol Pauses Operations","description":"Lavarage's SOL and USDC lending pools were drained by attackers on December 15. The protocol paused operations, is investigating with the Solana Incident Response Network, and promises full compensation.","posted_at":"2026-12-15T07:56:23.432029Z"},{"title":"Solana Meme Markets Record Significant Trading Volume","description":"Solana-based meme markets recorded $53.32 million in 24-hour trading volume as of December 15. This contributed to the overall $116 million across major meme markets.","posted_at":"2026-12-15T02:56:22.581191Z"}]};
 const $ = id => document.getElementById(id);
 const state = { price: SNAP.price.usd, change24: SNAP.price.usd_24h_change, live:false,
   amt: 25, buy: 140, sim: Math.round(SNAP.price.usd), wi: 0,
@@ -349,9 +359,9 @@ function renderMe(){
     const n=cheaperCount();
     const v=$("verdict");
     if(b.buy < TREASURY_AVG){ v.className="verdict good";
-      v.textContent = `Silver lining: you bought cheaper than ${n} of the 8 disclosing treasuries (their average is $171, they need +202%). You need ${fmtPct(b.needPct,0)}.`;
+      v.textContent = `Silver lining: you bought cheaper than ${n} of the 8 disclosing treasuries (their average is $171, they need +206%). You need ${fmtPct(b.needPct,0)}.`;
     } else { v.className="verdict bad";
-      v.textContent = `Honest Buddy moment: your ${fmt$(b.buy,2)} entry is above the treasuries' $171 average — you bought higher than ${8-n} of the 8 companies that disclose cost. They need +202%; you need ${fmtPct(b.needPct,0)}.`;
+      v.textContent = `Honest Buddy moment: your ${fmt$(b.buy,2)} entry is above the treasuries' $171 average — you bought higher than ${8-n} of the 8 companies that disclose cost. They need +206%; you need ${fmtPct(b.needPct,0)}.`;
     }
   }
   const prog = b.buy>0 ? Math.min(100, state.price/b.buy*100) : 0;
@@ -370,6 +380,7 @@ function renderMe(){
      <div class="track"><div class="fill" style="width:${(r.entry/max*100).toFixed(1)}%"></div></div>
      <div class="v">${fmt$(r.entry,0)}</div></div>`).join("");
   $("priceLineNote").textContent = `SOL today: ${fmt$(state.price,2)} — below every disclosed treasury entry (cheapest: ${SNAP.disclosed.reduce((a,c)=>c.entry<a.entry?c:a).name} at ${fmt$(Math.min(...SNAP.disclosed.map(c=>c.entry)),0)}).`;
+  renderMilestones(b);
 }
 
 /* ---------- inputs ---------- */
@@ -419,6 +430,82 @@ $("btnPhantom").addEventListener("click",async()=>{
   }catch(e){ msg.className="msg err"; msg.textContent="Phantom connection was declined. No problem — paste an address or type your bag."; }
 });
 
+
+$("btnTokens").addEventListener("click",async()=>{
+  const addr=$("walletAddr").value.trim(), msg=$("walletMsg");
+  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr)){ msg.className="msg err"; msg.textContent="Paste a wallet address first, then read its token accounts."; return; }
+  msg.className="msg"; msg.textContent="Reading SPL token accounts on-chain…";
+  const TOKEN_PROGRAM="TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+  for(const rpc of RPCS){ try{
+    const r=await fetch(rpc,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getTokenAccountsByOwner",
+        params:[addr,{programId:TOKEN_PROGRAM},{encoding:"jsonParsed"}]})});
+    const j=await r.json(); const accts=(j.result&&j.result.value)||[];
+    const held=accts.map(a=>a.account.data.parsed.info)
+      .filter(i=>Number(i.tokenAmount.uiAmount)>0)
+      .sort((a,b)=>Number(b.tokenAmount.uiAmount)-Number(a.tokenAmount.uiAmount));
+    msg.className="msg ok";
+    msg.textContent=held.length
+      ? `Found ${held.length} SPL token account(s) with a balance. Largest: `+held.slice(0,3).map(i=>`${Number(i.tokenAmount.uiAmount).toLocaleString("en-US",{maximumFractionDigits:4})} of mint ${i.mint.slice(0,4)}…${i.mint.slice(-4)}`).join(" · ")+". Read-only — Buddy never signs or moves anything."
+      : "No SPL token accounts with a balance on this wallet. Your SOL balance above is the whole picture.";
+    return;
+  }catch(e){} }
+  msg.className="msg err"; msg.textContent="Couldn't reach Solana RPC nodes just now. Your break-even math below still works.";
+});
+
+/* ---------- break-even milestones + weekly .ics ---------- */
+function renderMilestones(b){
+  const el=$("milestoneBar"), list=$("milestoneList"); if(!el||!list) return;
+  const entry=b.buy>0?b.buy:TREASURY_AVG; const entryLab=b.buy>0?'your break-even (entry)':'treasury average entry';
+  const marks=[75,100,150,entry].filter((v,i,a)=>a.indexOf(v)===i).sort((x,y)=>x-y);
+  const max=Math.max(entry,150,state.price)*1.05;
+  const pos=v=>Math.min(100,v/max*100);
+  el.innerHTML=`<div style="position:relative;height:14px;border-radius:999px;background:#eee3cb;margin:26px 6px 8px">
+    <div style="position:absolute;left:0;top:0;bottom:0;width:${pos(state.price)}%;border-radius:999px;background:linear-gradient(90deg,#f2a65a,#2f9e6e)"></div>
+    ${marks.map(v=>`<span title="$${v}" style="position:absolute;left:${pos(v)}%;top:-4px;width:3px;height:22px;background:${state.price>=v?'#2f9e6e':'#26221B'};border-radius:2px"></span>
+    <span style="position:absolute;left:${pos(v)}%;top:-24px;transform:translateX(-50%);font-size:12px;font-weight:800;white-space:nowrap">$${Math.round(v)}${v===entry?' entry':''}</span>`).join("")}
+    <span style="position:absolute;left:${pos(state.price)}%;bottom:-22px;transform:translateX(-50%);font-size:12px;font-weight:800;color:#b45f06;white-space:nowrap">now ${fmt$(state.price,2)}</span></div>`;
+  list.innerHTML=marks.map(v=>{
+    const need=(v/state.price-1)*100, done=state.price>=v;
+    const pnlAt=b.amt*(v-b.buy);
+    return `<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid #f0e8d8">
+      <span>${done?'✅':'🎯'} <b>${fmt$(v,0)}</b>${v===entry?' — '+entryLab:''}</span>
+      <span class="hint">${done?'reached':'+'+need.toFixed(0)+'% rally still needed'}${b.amt>0&&b.buy>0?' · bag P/L there: '+fmt$(pnlAt):''}</span></div>`;
+  }).join("")+`<p class="hint" style="margin-top:8px">Treasury scale: disclosed holders need SOL back to ~$171 (+206% from $55.84) to be whole; milestones above use ${b.buy>0?'your entry':'the treasury average entry'} ${fmt$(entry,0)}.</p>`;
+}
+function icsEscape(s){return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");}
+function buildIcs(){
+  const b=bag();
+  const now=new Date(); const d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),9,0,0);
+  // next Monday (if today is Monday before 09:00, today)
+  let add=(8-d.getDay())%7; if(add===0&&now>d)add=7; d.setDate(d.getDate()+add);
+  const pad=n=>String(n).padStart(2,"0");
+  const local=x=>`${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`;
+  const end=new Date(d.getTime()+15*60000);
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+  const need=b.buy>0?((b.buy/state.price-1)*100).toFixed(0):"?";
+  const desc=`Weekly break-even check with Break-Even Buddy.
+SOL was ${fmt$(state.price,2)} when this reminder was created; your average buy ${fmt$(b.buy,2)} (${need}% rally to break even on ${b.amt} SOL).
+Open the digest, check the milestones ($75 / $100 / $150 / your entry), and see how the 8 disclosing corporate treasuries (-67% aggregate, 8 of 22 disclose) are doing.
+https://wangfengqiang87-pixel.github.io/sol-treasury-suite/consumer/
+Data by CoinGecko. Not financial advice.`;
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Break-Even Buddy//Weekly Digest//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+   "BEGIN:VEVENT",`UID:break-even-buddy-weekly-${stamp}@sol-treasury-suite`,`DTSTAMP:${stamp}`,
+   `DTSTART:${local(d)}`,`DTEND:${local(end)}`,"RRULE:FREQ=WEEKLY;BYDAY=MO",
+   "SUMMARY:☀️ Break-Even Buddy — weekly SOL break-even check",`DESCRIPTION:${icsEscape(desc)}`,
+   "BEGIN:VALARM","TRIGGER:-PT0M","ACTION:DISPLAY","DESCRIPTION:Weekly break-even check","END:VALARM","END:VEVENT","END:VCALENDAR"];
+  // fold long lines at 73 chars per RFC 5545
+  const folded=lines.flatMap(l=>{const out=[];while(l.length>73){out.push(l.slice(0,73));l=" "+l.slice(73);}out.push(l);return out;});
+  return folded.join("\r\n")+"\r\n";
+}
+$("btnIcs").addEventListener("click",()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([buildIcs()],{type:"text/calendar"}));
+  a.download="break-even-buddy-weekly.ics"; a.click(); URL.revokeObjectURL(a.href);
+  toast("Calendar reminder downloaded — import it, Mondays 09:00 📅");
+});
+window.__buildIcs=buildIcs;
+
 /* ---------- digest ---------- */
 function weekMove(){ const ch=SNAP.chart; const now=ch[ch.length-1][1], wk=ch[Math.max(0,ch.length-8)][1];
   return {now,wk,pct:(now/wk-1)*100}; }
@@ -431,7 +518,7 @@ function digestText(){
 ``,
 `SOL is ${fmt$(state.price,2)} — ${fmtPct(w.pct,1)} over the last 7 days (from ${fmt$(w.wk,2)}).`,
 `Your ${b.amt.toLocaleString()} SOL bag is worth ${fmt$(b.value)} (${fmt$(bagWeek)} this week). You put in ${fmt$(b.cost)} at ${fmt$(b.buy,2)} average, so you're ${b.pnl<0?"down":"up"} ${fmt$(Math.abs(b.pnl))} (${fmtPct(b.pnlPct,1)}).`,
-b.needPct>0?`Break-even needs SOL at ${fmt$(b.buy,2)} — that's ${fmtPct(b.needPct,0)} from here. For scale: the 8 public treasuries that disclose cost averaged $171 and need +202%; you bought cheaper than ${n} of those 8.`:
+b.needPct>0?`Break-even needs SOL at ${fmt$(b.buy,2)} — that's ${fmtPct(b.needPct,0)} from here. For scale: the 8 public treasuries that disclose cost averaged $171 and need +206%; you bought cheaper than ${n} of those 8.`:
 `You're above your ${fmt$(b.buy,2)} break-even — ahead of all 8 disclosing treasuries, still ~67% underwater in aggregate.`,
 ``,
 `Around Solana this week:`,
@@ -538,7 +625,7 @@ function renderWhatIf(){
   v.className="verdict "+(yv>=b.cost?"good":"mid");
   v.textContent = yv>=b.cost
     ? `At ${fmtPct(pct,0)} you'd be whole (${fmt$(yv)} vs ${fmt$(b.cost)} in). The 8 treasuries would hold ${fmt$(treasurySol*price/1e6,0)}M against $936M in.`
-    : `At ${fmtPct(pct,0)} your bag is ${fmt$(yv)} — still ${fmt$(b.cost-yv)} short of break-even. You need ${fmtPct(b.needPct,0)}; treasuries need +202%.`;
+    : `At ${fmtPct(pct,0)} your bag is ${fmt$(yv)} — still ${fmt$(b.cost-yv)} short of break-even. You need ${fmtPct(b.needPct,0)}; treasuries need +206%.`;
 }
 $("wiSlider").addEventListener("input",e=>{ state.wi=+e.target.value; renderWhatIf(); });
 document.querySelectorAll(".wi-preset").forEach(ch=>ch.addEventListener("click",()=>{
@@ -563,7 +650,7 @@ function drawCard(){
   x.fillText(`My entry: ${fmt$(b.buy,2)} · I need ${b.needPct>0?fmtPct(b.needPct,0):"0% — in profit 🎉"} to break even`,56,356);
   x.font="600 34px system-ui"; x.fillStyle="#5C5546";
   x.fillText(`I bought cheaper than ${n} of the 8 disclosing treasuries.`,56,420);
-  x.fillText(`SOL now ${fmt$(state.price,2)} · Treasuries: $936M in, now ~$310M (-67%)`,56,478);
+  x.fillText(`SOL now ${fmt$(state.price,2)} · Treasuries: $936M in, now ~$306M (-67%)`,56,478);
   // entry bars mini
   const rows=[...SNAP.disclosed.map(c=>({name:c.name,entry:c.entry})),{name:"You",entry:b.buy}]
     .filter(r=>r.entry>0).sort((a,b2)=>a.entry-b2.entry);
@@ -620,6 +707,38 @@ function refreshLivePrice(source){
 renderAll(); drawCard();
 refreshLivePrice("page open");
 setInterval(()=>refreshLivePrice("60s watch"),60000);
+</script>
+
+<!-- ROUND4 judge tour -->
+<style>
+#judgeTourBtn{position:fixed;right:16px;bottom:16px;z-index:9998;background:#111;color:#fff;border:2px solid #fff;border-radius:999px;padding:10px 16px;font:600 14px system-ui;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#judgeTour{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9999;max-width:min(640px,92vw);background:#111;color:#fff;border-radius:14px;padding:14px 16px;font:14px/1.5 system-ui;box-shadow:0 8px 30px rgba(0,0,0,.4);display:none}
+#judgeTour .jt-step{opacity:.7;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+#judgeTour button{background:#fff;color:#111;border:0;border-radius:999px;padding:6px 14px;margin:8px 6px 0 0;cursor:pointer;font:600 13px system-ui}
+#judgeTour button:focus-visible,#judgeTourBtn:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+<button id="judgeTourBtn" type="button">▶ 60-second judge tour</button>
+<div id="judgeTour" role="dialog" aria-label="60 second judge tour" aria-live="polite">
+<div class="jt-step"></div><div class="jt-text"></div>
+<button type="button" class="jt-back">Back</button><button type="button" class="jt-next">Next</button><button type="button" class="jt-exit">Exit tour</button>
+</div>
+<script>
+(function(){var steps=[["me", "Start with your own break-even distance \u2014 in plain language, no jargon wall."], ["digest", "Weekly digest: what moved and what it means — copy it, or download the .ics for a Monday 09:00 calendar reminder to check break-even progress. Milestones on the first tab mark $75/$100/$150/your entry."], ["alerts", "Real alerts checked on open and every 60 seconds while the page stays open. Closing pauses the watch \u2014 stated honestly."], ["whatif", "What-if: see what SOL price gets you back to break-even, halfway, or beyond."], ["share", "Share card carries the numbers with date and attribution."]],i=-1,box=document.getElementById('judgeTour'),btn=document.getElementById('judgeTourBtn');
+function show(n){i=Math.max(0,Math.min(steps.length-1,n));var s=steps[i];
+var tab=document.querySelector('[data-tab="'+s[0]+'"]');if(tab)tab.click();
+box.querySelector('.jt-step').textContent='Step '+(i+1)+' of '+steps.length+' · '+s[0];
+box.querySelector('.jt-text').textContent=s[1];
+box.querySelector('.jt-back').disabled=i===0;
+box.querySelector('.jt-next').textContent=i===steps.length-1?'Finish':'Next';
+box.style.display='block';btn.style.display='none';window.scrollTo({top:0,behavior:'smooth'});}
+function end(){box.style.display='none';btn.style.display='block';btn.focus();}
+btn.addEventListener('click',function(){show(0)});
+box.querySelector('.jt-next').addEventListener('click',function(){i===steps.length-1?end():show(i+1)});
+box.querySelector('.jt-back').addEventListener('click',function(){show(i-1)});
+box.querySelector('.jt-exit').addEventListener('click',end);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.style.display==='block')end();});
+})();
 </script>
 </body>
 </html>

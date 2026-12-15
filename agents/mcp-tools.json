@@ -1,0 +1,60 @@
+{
+ "name": "dat-watch-agent",
+ "version": "1.0.0",
+ "description": "MCP-style tool manifest for DAT Watch Agent. These tools describe the agent's published, reproducible checks over public-company SOL treasuries. Data: CoinGecko Analyst snapshot (timestamped) + public endpoints. No signing, no trading, no API key required by callers.",
+ "tools": [
+  {
+   "name": "treasury_overview",
+   "description": "All 22 public SOL treasuries: holdings, disclosed entry where available, aggregate P/L with scope (8 of 22 disclose).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "exit_coverage",
+   "description": "Treasury SOL value vs top-15 SOL DEX pool reserves (18.5x at 2026-12-11 snapshot), with reserve source and timestamp.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "company_memo",
+   "description": "Provenance-labelled memo for one treasury: every number with endpoint, value, formula, timestamp. Missing data says missing.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "entity_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "entity_id"
+    ]
+   }
+  },
+  {
+   "name": "daily_diff",
+   "description": "Hash-chained daily snapshot diff (agents/runs/latest-diff.json): holdings changes and policy triggers since previous run.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "policy_check",
+   "description": "Evaluate the published watch policy against the latest snapshot; returns triggers that would fire. Drafts only, never executes.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "sol_price_usd": {
+      "type": "number"
+     }
+    }
+   }
+  }
+ ],
+ "snapshot_captured_at": "2026-12-11T14:38:53Z",
+ "attribution": "Data by CoinGecko"
+}
