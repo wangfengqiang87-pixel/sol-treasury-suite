@@ -1,31 +1,31 @@
 {
- "prev_captured_at": "2026-12-14T00:30:00+00:00",
- "curr_captured_at": "2026-12-15T00:30:00+00:00",
+ "prev_captured_at": "2026-12-15T00:30:00+00:00",
+ "curr_captured_at": "2026-12-16T00:30:00+00:00",
  "price": {
-  "prev_usd": 57.55,
-  "curr_usd": 56.3,
-  "delta_pct": -2.1720243266724615
+  "prev_usd": 56.3,
+  "curr_usd": 55.33,
+  "delta_pct": -1.7229129662522213
  },
  "totals": {
   "prev": {
    "company_count": 24,
    "total_sol": 18822495.38,
-   "treasury_value_usd": 1083234609.119,
-   "dex_reserve_usd_top15_carried": 57386165.965900004,
-   "exit_coverage_x": 18.876232466247693
+   "treasury_value_usd": 1059706489.8939999,
+   "dex_reserve_usd_top15_carried": 55265942.1879,
+   "exit_coverage_x": 19.174675178631325
   },
   "curr": {
    "company_count": 24,
    "total_sol": 18822495.38,
-   "treasury_value_usd": 1059706489.8939999,
+   "treasury_value_usd": 1041448669.3754,
    "dex_reserve_usd_top15_carried": 55265942.1879,
-   "exit_coverage_x": 19.174675178631325
+   "exit_coverage_x": 18.84431221374194
   }
  },
  "exit_coverage_x": {
-  "prev": 18.876232466247693,
-  "curr": 19.174675178631325,
-  "delta": 0.2984427123836326
+  "prev": 19.174675178631325,
+  "curr": 18.84431221374194,
+  "delta": -0.3303629648893853
  },
  "holdings_changes": [],
  "new_companies": [],
@@ -33,10 +33,10 @@
  "policy_triggers_would_fire": [
   {
    "rule": "exit-coverage-high",
-   "detail": "treasury value is 19.2x top-15 DEX reserve"
+   "detail": "treasury value is 18.8x top-15 DEX reserve"
   }
  ],
  "note": "Scheduled snapshot + diff only. No trading, no signing. DEX reserve carried from build-time snapshot until a live DEX fetch is wired.",
- "prev_entry_hash": "bf2da8496888f1c5c229cd3fad39f613e6f9bb9b367fd782a3b547d7a77274d5",
- "curr_entry_hash": "dfdf16a7caceacb96cb17d4f88613ae45b9ee1d08f419081e319ce3b99513df2"
+ "prev_entry_hash": "dfdf16a7caceacb96cb17d4f88613ae45b9ee1d08f419081e319ce3b99513df2",
+ "curr_entry_hash": "6d7d10c48983c14d9f6c5fa7d824182d444c338d14fdfb1a151515188a41c8e1"
 }
