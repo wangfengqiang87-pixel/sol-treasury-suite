@@ -1,42 +1,46 @@
 {
- "prev_captured_at": "2026-12-17T00:30:00+00:00",
- "curr_captured_at": "2026-12-18T00:30:00+00:00",
+ "prev_captured_at": "2026-12-18T00:30:00+00:00",
+ "curr_captured_at": "2026-12-19T00:30:00+00:00",
  "price": {
-  "prev_usd": 55.68,
-  "curr_usd": 55.6,
-  "delta_pct": -0.1436781609195359
+  "prev_usd": 55.6,
+  "curr_usd": 59.87,
+  "delta_pct": 7.679856115107908
  },
  "totals": {
   "prev": {
    "company_count": 24,
    "total_sol": 18822495.38,
-   "treasury_value_usd": 1048036542.7584,
+   "treasury_value_usd": 1046530743.128,
    "dex_reserve_usd_top15_carried": 55265942.1879,
-   "exit_coverage_x": 18.96351534540306
+   "exit_coverage_x": 18.93626891530909
   },
   "curr": {
    "company_count": 24,
    "total_sol": 18822495.38,
-   "treasury_value_usd": 1046530743.128,
+   "treasury_value_usd": 1126902798.4006,
    "dex_reserve_usd_top15_carried": 55265942.1879,
-   "exit_coverage_x": 18.93626891530909
+   "exit_coverage_x": 20.390547121574734
   }
  },
  "exit_coverage_x": {
-  "prev": 18.96351534540306,
-  "curr": 18.93626891530909,
-  "delta": -0.027246430093970986
+  "prev": 18.93626891530909,
+  "curr": 20.390547121574734,
+  "delta": 1.454278206265645
  },
  "holdings_changes": [],
  "new_companies": [],
  "removed_companies": [],
  "policy_triggers_would_fire": [
   {
+   "rule": "price-move-5pct",
+   "detail": "SOL +7.68% since last check"
+  },
+  {
    "rule": "exit-coverage-high",
-   "detail": "treasury value is 18.9x top-15 DEX reserve"
+   "detail": "treasury value is 20.4x top-15 DEX reserve"
   }
  ],
  "note": "Scheduled snapshot + diff only. No trading, no signing. DEX reserve carried from build-time snapshot until a live DEX fetch is wired.",
- "prev_entry_hash": "bdcebb20477c9dd3722df91a9b45cec0f9dcbe818b5e745e080382d71fd90f9c",
- "curr_entry_hash": "2f0b5fe237490ccf0457cad28affc2cf0535dfc44531b939707e5172512c5e75"
+ "prev_entry_hash": "2f0b5fe237490ccf0457cad28affc2cf0535dfc44531b939707e5172512c5e75",
+ "curr_entry_hash": "b488c5dbe2b699fadbfab6e3f38853d742b4eac0d20554e4995086aaf07e3853"
 }
