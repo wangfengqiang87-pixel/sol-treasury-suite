@@ -1,46 +1,42 @@
 {
- "prev_captured_at": "2026-12-18T00:30:00+00:00",
- "curr_captured_at": "2026-12-19T00:30:00+00:00",
+ "prev_captured_at": "2026-12-19T00:30:00+00:00",
+ "curr_captured_at": "2026-12-20T00:30:00+00:00",
  "price": {
-  "prev_usd": 55.6,
-  "curr_usd": 59.87,
-  "delta_pct": 7.679856115107908
+  "prev_usd": 59.87,
+  "curr_usd": 59.07,
+  "delta_pct": -1.3362284950726555
  },
  "totals": {
   "prev": {
    "company_count": 24,
    "total_sol": 18822495.38,
-   "treasury_value_usd": 1046530743.128,
+   "treasury_value_usd": 1126902798.4006,
    "dex_reserve_usd_top15_carried": 55265942.1879,
-   "exit_coverage_x": 18.93626891530909
+   "exit_coverage_x": 20.390547121574734
   },
   "curr": {
    "company_count": 24,
    "total_sol": 18822495.38,
-   "treasury_value_usd": 1126902798.4006,
+   "treasury_value_usd": 1111844802.0966,
    "dex_reserve_usd_top15_carried": 55265942.1879,
-   "exit_coverage_x": 20.390547121574734
+   "exit_coverage_x": 20.118082820635035
   }
  },
  "exit_coverage_x": {
-  "prev": 18.93626891530909,
-  "curr": 20.390547121574734,
-  "delta": 1.454278206265645
+  "prev": 20.390547121574734,
+  "curr": 20.118082820635035,
+  "delta": -0.2724643009396992
  },
  "holdings_changes": [],
  "new_companies": [],
  "removed_companies": [],
  "policy_triggers_would_fire": [
   {
-   "rule": "price-move-5pct",
-   "detail": "SOL +7.68% since last check"
-  },
-  {
    "rule": "exit-coverage-high",
-   "detail": "treasury value is 20.4x top-15 DEX reserve"
+   "detail": "treasury value is 20.1x top-15 DEX reserve"
   }
  ],
  "note": "Scheduled snapshot + diff only. No trading, no signing. DEX reserve carried from build-time snapshot until a live DEX fetch is wired.",
- "prev_entry_hash": "2f0b5fe237490ccf0457cad28affc2cf0535dfc44531b939707e5172512c5e75",
- "curr_entry_hash": "b488c5dbe2b699fadbfab6e3f38853d742b4eac0d20554e4995086aaf07e3853"
+ "prev_entry_hash": "b488c5dbe2b699fadbfab6e3f38853d742b4eac0d20554e4995086aaf07e3853",
+ "curr_entry_hash": "2af82e1745a466db321c6910e3059a6d33402c80fe9c13c6bf5aadeba4bacf95"
 }
