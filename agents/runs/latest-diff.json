@@ -1,31 +1,31 @@
 {
- "prev_captured_at": "2026-12-27T00:30:00+00:00",
- "curr_captured_at": "2026-12-28T00:30:00+00:00",
+ "prev_captured_at": "2026-12-28T00:30:00+00:00",
+ "curr_captured_at": "2026-12-29T00:30:00+00:00",
  "price": {
-  "prev_usd": 59.95,
-  "curr_usd": 58.94,
-  "delta_pct": -1.684737281067561
+  "prev_usd": 58.94,
+  "curr_usd": 59.97,
+  "delta_pct": 1.7475398710553147
  },
  "totals": {
   "prev": {
    "company_count": 24,
    "total_sol": 18822495.38,
-   "treasury_value_usd": 1128408598.031,
+   "treasury_value_usd": 1109397877.6971998,
    "dex_reserve_usd_top15_carried": 55265942.1879,
-   "exit_coverage_x": 20.4177935516687
+   "exit_coverage_x": 20.073807371732332
   },
   "curr": {
    "company_count": 24,
    "total_sol": 18822495.38,
-   "treasury_value_usd": 1109397877.6971998,
+   "treasury_value_usd": 1128785047.9385998,
    "dex_reserve_usd_top15_carried": 55265942.1879,
-   "exit_coverage_x": 20.073807371732332
+   "exit_coverage_x": 20.424605159192193
   }
  },
  "exit_coverage_x": {
-  "prev": 20.4177935516687,
-  "curr": 20.073807371732332,
-  "delta": -0.34398617993636904
+  "prev": 20.073807371732332,
+  "curr": 20.424605159192193,
+  "delta": 0.3507977874598609
  },
  "holdings_changes": [],
  "new_companies": [],
@@ -33,10 +33,10 @@
  "policy_triggers_would_fire": [
   {
    "rule": "exit-coverage-high",
-   "detail": "treasury value is 20.1x top-15 DEX reserve"
+   "detail": "treasury value is 20.4x top-15 DEX reserve"
   }
  ],
  "note": "Scheduled snapshot + diff only. No trading, no signing. DEX reserve carried from build-time snapshot until a live DEX fetch is wired.",
- "prev_entry_hash": "0e3ecf124ef53bf2c313a6b446e2d393d9a8a84257f6086942cdb1c9f64161e1",
- "curr_entry_hash": "49debbb2701931742d791577ce9ab02b081242166bae9003e9ffa0d6d98517f1"
+ "prev_entry_hash": "49debbb2701931742d791577ce9ab02b081242166bae9003e9ffa0d6d98517f1",
+ "curr_entry_hash": "dfe8ac960c89d582aa7dd9897505c118de5f34745a23d0b3e8ec1cf5529775fe"
 }
